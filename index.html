@@ -425,7 +425,39 @@ async function loadCampaigns() {
     list.appendChild(card);
   });
 }
+async function startDonation(campaignId) {
+  const donorName = prompt("Enter your full name:");
+  if (!donorName?.trim()) return;
 
+  const donorEmail = prompt("Enter your email address:");
+  if (!donorEmail?.trim()) return;
+
+  const amount = Number(prompt("Enter donation amount in Naira:"));
+
+  if (!Number.isFinite(amount) || amount < 100) {
+    alert("Minimum donation is ₦100.");
+    return;
+  }
+
+  const { data, error } = await supabaseClient.functions.invoke(
+    "initialize-donation",
+    {
+      body: {
+        campaign_id: campaignId,
+        donor_name: donorName.trim(),
+        donor_email: donorEmail.trim(),
+        amount: amount
+      }
+    }
+  );
+
+  if (error || !data?.authorization_url) {
+    alert(data?.error || error?.message || "Unable to start payment.");
+    return;
+  }
+
+  window.location.href = data.authorization_url;
+}
 supabaseClient.auth.onAuthStateChange(() => {
   updateAccount();
 });
