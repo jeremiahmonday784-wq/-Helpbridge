@@ -686,7 +686,18 @@ Clear Filters
 <div class="campaigns" id="campaignList">
 <p>Loading campaigns...</p>
 </div>
+<div style="margin-top:45px;">
 
+  <div class="section-heading">
+    <h2>Donation History</h2>
+    <p>See the people supporting your fundraisers.</p>
+  </div>
+
+  <div class="campaigns" id="myDonationList">
+    Loading donation history...
+  </div>
+
+</div>
 </section>
 
 <section class="soft-band" id="account">
@@ -906,6 +917,7 @@ document.getElementById("userDashboard")
 
 if (user) {
   loadUserCampaigns();
+  loadDonationHistory();
 }
   document.getElementById("campaignForm").classList.toggle("hidden",!user);
   document.getElementById("loginPrompt").classList.toggle("hidden",!!user);
@@ -926,6 +938,100 @@ if (user) {
   document.getElementById("adminDashboard").classList.toggle("hidden",!isAdmin);
 
   if (isAdmin) loadAdminCampaigns();
+}
+  // LOAD DONATION HISTORY
+async function loadDonationHistory() {
+
+  const list = document.getElementById("myDonationList");
+
+  list.textContent = "Loading donation history...";
+
+  const {data:sessionData} =
+    await supabaseClient.auth.getSession();
+
+  const user = sessionData?.session?.user;
+
+  if (!user) {
+    list.textContent = "Please log in to view donations.";
+    return;
+  }
+
+  // Get the user's fundraisers
+  const {data:campaigns,error:campaignError} = await supabaseClient
+    .from("campaigns")
+    .select("id,title")
+    .eq("user_id",user.id);
+
+  if (campaignError) {
+    list.textContent = "Unable to load fundraisers.";
+    return;
+  }
+
+  if (!campaigns || campaigns.length === 0) {
+    list.innerHTML = '<p class="notice">No donations yet.</p>';
+    return;
+  }
+
+  const campaignIds = campaigns.map(c => c.id);
+
+  // Get successful donations for those fundraisers
+  const {data:donations,error} = await supabaseClient
+    .from("donations")
+    .select("campaign_id,donor_name,amount,status,created_at")
+    .in("campaign_id",campaignIds)
+    .eq("status","Successful")
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    list.textContent = "Unable to load donations: " + error.message;
+    return;
+  }
+
+  list.innerHTML = "";
+
+  if (!donations || donations.length === 0) {
+    list.innerHTML =
+      '<p class="notice">No successful donations yet. Your supporters will appear here.</p>';
+    return;
+  }
+
+  donations.forEach(donation => {
+
+    const campaign = campaigns.find(
+      c => c.id === donation.campaign_id
+    );
+
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const donor = document.createElement("h3");
+    donor.textContent = donation.donor_name || "Anonymous donor";
+
+    const fundraiser = document.createElement("p");
+    fundraiser.textContent =
+      "Fundraiser: " + (campaign?.title || "Unknown campaign");
+
+    const amount = document.createElement("p");
+    amount.textContent =
+      "Amount: ₦" +
+      Number(donation.amount).toLocaleString("en-NG");
+
+    const date = document.createElement("p");
+    date.textContent =
+      "Date: " +
+      (donation.created_at
+        ? new Date(donation.created_at).toLocaleDateString("en-NG")
+        : "Not available");
+
+    const status = document.createElement("span");
+    status.className = "status-badge status-approved";
+    status.textContent = "Successful";
+
+    card.append(donor,fundraiser,amount,date,status);
+
+    list.appendChild(card);
+
+  });
 }
 // LOAD USER'S FUNDRAISERS
 async function loadUserCampaigns() {
