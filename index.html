@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HelpBridge</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -22,15 +21,16 @@ nav a{margin:8px;text-decoration:none;color:#263b59}
 .section{padding:50px 7%}
 .section h2{text-align:center;margin-bottom:25px}
 .categories,.campaigns{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:15px}
-.category,.card,.authbox{background:white;padding:22px;border-radius:10px;box-shadow:0 3px 15px #0000000d}
+.category,.card,.authbox,.formbox{background:white;padding:22px;border-radius:10px;box-shadow:0 3px 15px #0000000d}
 .category{text-align:center;font-weight:bold}
 .category div{font-size:30px;margin-bottom:10px}
 .card{text-align:center}
-.card p{margin:12px 0;color:#68778d}
-.authbox{max-width:420px;margin:30px auto}
-.authbox input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd4df;border-radius:6px}
-.authbox button{width:100%;margin:8px 0}
-#message{text-align:center;margin:12px;color:#176b75}
+.card p{margin:12px 0;color:#68778d;line-height:1.5}
+.authbox,.formbox{max-width:500px;margin:30px auto}
+.authbox input,.formbox input,.formbox textarea,.formbox select{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd4df;border-radius:6px}
+.formbox textarea{min-height:130px;resize:vertical}
+.authbox button,.formbox button{width:100%;margin:8px 0}
+#message,#campaignMessage{text-align:center;margin:12px;color:#176b75}
 footer{background:#102d50;color:white;text-align:center;padding:30px}
 .hidden{display:none}
 @media(max-width:600px){.hero h1{font-size:30px}}
@@ -44,6 +44,7 @@ footer{background:#102d50;color:white;text-align:center;padding:30px}
   <nav>
     <a href="#home">Home</a>
     <a href="#campaigns">Campaigns</a>
+    <a href="#create">Start Fundraiser</a>
     <a href="#account">Account</a>
   </nav>
 </header>
@@ -51,7 +52,7 @@ footer{background:#102d50;color:white;text-align:center;padding:30px}
 <section class="hero" id="home">
   <h1>Together, We Make Hope Possible.</h1>
   <p>Every act of kindness can change a life. Start a fundraiser, support someone in need and become part of something meaningful.</p>
-  <a href="#account" class="button">Create an Account</a>
+  <a href="#create" class="button">Start a Fundraiser</a>
   <a href="#campaigns" class="button secondary">Explore Campaigns</a>
 </section>
 
@@ -67,21 +68,42 @@ footer{background:#102d50;color:white;text-align:center;padding:30px}
   </div>
 </section>
 
+<section class="section" id="create">
+  <h2>Start a Fundraiser</h2>
+
+  <div class="formbox hidden" id="campaignForm">
+    <h3>Tell us about your cause</h3>
+
+    <input id="campaignTitle" type="text" maxlength="100" placeholder="Fundraiser title">
+
+    <select id="campaignCategory">
+      <option value="">Choose a category</option>
+      <option value="Medical">Medical</option>
+      <option value="Education">Education</option>
+      <option value="Emergency">Emergency</option>
+      <option value="Personal">Personal</option>
+      <option value="Business">Business</option>
+      <option value="Charity">Charity</option>
+    </select>
+
+    <input id="campaignTarget" type="number" min="1" step="0.01" placeholder="Fundraising target (₦)">
+
+    <textarea id="campaignStory" placeholder="Explain why you are raising funds and how the money will help."></textarea>
+
+    <button class="button" onclick="createCampaign()">Submit Fundraiser</button>
+
+    <p id="campaignMessage"></p>
+  </div>
+
+  <p id="loginPrompt" style="text-align:center">
+    Please <a href="#account">log in</a> to start a fundraiser.
+  </p>
+</section>
+
 <section class="section" id="campaigns">
   <h2>Explore Fundraising Campaigns</h2>
-  <div class="campaigns">
-    <div class="card">
-      <h3>Medical Support</h3>
-      <p>Example campaign. Help someone facing medical expenses.</p>
-    </div>
-    <div class="card">
-      <h3>Education for All</h3>
-      <p>Example campaign. Support students with school expenses.</p>
-    </div>
-    <div class="card">
-      <h3>Emergency Assistance</h3>
-      <p>Example campaign. Help families facing hardship.</p>
-    </div>
+  <div class="campaigns" id="campaignList">
+    <p>Loading campaigns...</p>
   </div>
 </section>
 
@@ -122,8 +144,8 @@ footer{background:#102d50;color:white;text-align:center;padding:30px}
 <script>
 const SUPABASE_URL = "https://dqtfgbsftyjpiggscuvc.supabase.co";
 
-// Replace the text below with your copied DEFAULT PUBLISHABLE KEY.
-const SUPABASE_KEY = "sb_publishable_aOP41CEiHppW7jEThuDNIQ_0wgd5JCn";
+// Replace this placeholder with your existing publishable key.
+const SUPABASE_KEY = "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -131,6 +153,7 @@ const supabaseClient = window.supabase.createClient(
 );
 
 const message = document.getElementById("message");
+const campaignMessage = document.getElementById("campaignMessage");
 
 function showMessage(text) {
   message.textContent = text;
@@ -202,9 +225,102 @@ async function updateAccount() {
 
   document.getElementById("accountForms").classList.toggle("hidden", !!user);
   document.getElementById("loggedIn").classList.toggle("hidden", !user);
+  document.getElementById("userEmail").textContent = user ? user.email : "";
 
-  document.getElementById("userEmail").textContent =
-    user ? user.email : "";
+  document.getElementById("campaignForm").classList.toggle("hidden", !user);
+  document.getElementById("loginPrompt").classList.toggle("hidden", !!user);
+}
+
+async function createCampaign() {
+  campaignMessage.textContent = "";
+
+  const {data: sessionData, error: sessionError} =
+    await supabaseClient.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    campaignMessage.textContent = "Please log in first.";
+    return;
+  }
+
+  const title = document.getElementById("campaignTitle").value.trim();
+  const category = document.getElementById("campaignCategory").value;
+  const target = Number(document.getElementById("campaignTarget").value);
+  const story = document.getElementById("campaignStory").value.trim();
+
+  if (!title || !category || !story || !target || target <= 0) {
+    campaignMessage.textContent = "Please complete all fields with a valid target.";
+    return;
+  }
+
+  campaignMessage.textContent = "Submitting your fundraiser...";
+
+  const {error} = await supabaseClient
+    .from("campaigns")
+    .insert({
+      user_id: sessionData.session.user.id,
+      title: title,
+      category: category,
+      target_amount: target,
+      story: story
+    });
+
+  if (error) {
+    campaignMessage.textContent = "Submission failed: " + error.message;
+    return;
+  }
+
+  campaignMessage.textContent = "Your fundraiser has been submitted for approval!";
+
+  document.getElementById("campaignTitle").value = "";
+  document.getElementById("campaignCategory").value = "";
+  document.getElementById("campaignTarget").value = "";
+  document.getElementById("campaignStory").value = "";
+
+  loadCampaigns();
+}
+
+async function loadCampaigns() {
+  const list = document.getElementById("campaignList");
+  list.innerHTML = "<p>Loading campaigns...</p>";
+
+  const {data, error} = await supabaseClient
+    .from("campaigns")
+    .select("id,title,story,category,target_amount,created_at")
+    .eq("status", "approved")
+    .order("created_at", {ascending: false});
+
+  if (error) {
+    list.innerHTML = "<p>Unable to load campaigns right now.</p>";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.innerHTML = "<p>No approved campaigns yet. Be the first to start one!</p>";
+    return;
+  }
+
+  list.innerHTML = "";
+
+  data.forEach(campaign => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = campaign.title;
+
+    const category = document.createElement("p");
+    category.textContent = campaign.category;
+
+    const story = document.createElement("p");
+    story.textContent = campaign.story;
+
+    const target = document.createElement("p");
+    target.textContent = "Target: ₦" +
+      Number(campaign.target_amount).toLocaleString("en-NG");
+
+    card.append(heading, category, story, target);
+    list.appendChild(card);
+  });
 }
 
 supabaseClient.auth.onAuthStateChange(() => {
@@ -212,6 +328,7 @@ supabaseClient.auth.onAuthStateChange(() => {
 });
 
 updateAccount();
+loadCampaigns();
 </script>
 
 </body>
