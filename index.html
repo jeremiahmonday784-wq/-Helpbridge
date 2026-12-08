@@ -353,7 +353,55 @@ textarea {
 .authbox { max-width:520px; }
 
 .hidden { display:none!important; }
+/* USER DASHBOARD */
+.dashboard-summary {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:15px;
+  margin-bottom:25px;
+}
 
+.summary-box {
+  background:white;
+  padding:20px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  box-shadow:var(--shadow);
+}
+
+.summary-box h3 {
+  color:var(--green);
+  font-size:25px;
+}
+
+.summary-box p {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.status-badge {
+  display:inline-block;
+  padding:5px 11px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:800;
+  margin:8px 0;
+}
+
+.status-pending {
+  background:#fff3d9;
+  color:#9b6900;
+}
+
+.status-approved {
+  background:#e4f7ed;
+  color:#08784a;
+}
+
+.status-rejected {
+  background:#fde9e9;
+  color:#b52d2d;
+}
 .admin-card {
   background:white;
   padding:20px;
@@ -511,6 +559,7 @@ footer p {
 <a href="#campaigns">Campaigns</a>
 <a href="#create">Start Fundraiser</a>
 <a href="#account">Account</a>
+  <a href="#userDashboard">My Dashboard</a>
 </nav>
 </header>
 
@@ -685,7 +734,43 @@ Clear Filters
 </div>
 </div>
 </section>
+<!-- USER DASHBOARD -->
+<section class="section hidden" id="userDashboard">
 
+  <div class="section-heading">
+    <span class="kicker">Your personal space</span>
+    <h2>My Dashboard</h2>
+    <p>Manage your fundraisers and track the support you receive.</p>
+  </div>
+
+  <div class="dashboard-summary">
+
+    <div class="summary-box">
+      <h3 id="totalMyCampaigns">0</h3>
+      <p>Total Fundraisers</p>
+    </div>
+
+    <div class="summary-box">
+      <h3 id="approvedMyCampaigns">0</h3>
+      <p>Approved</p>
+    </div>
+
+    <div class="summary-box">
+      <h3 id="totalMyRaised">₦0</h3>
+      <p>Total Raised</p>
+    </div>
+
+  </div>
+
+  <h3 style="color:var(--navy);margin-bottom:18px;">
+    My Fundraisers
+  </h3>
+
+  <div class="campaigns" id="myCampaignList">
+    Loading your fundraisers...
+  </div>
+
+</section>
 <section class="section hidden" id="adminDashboard">
 
 <div class="section-heading">
@@ -815,7 +900,13 @@ async function updateAccount() {
   document.getElementById("loggedIn").classList.toggle("hidden",!user);
 
   document.getElementById("userEmail").textContent = user ? user.email : "";
+// SHOW USER DASHBOARD ONLY WHEN LOGGED IN
+document.getElementById("userDashboard")
+  .classList.toggle("hidden",!user);
 
+if (user) {
+  loadUserCampaigns();
+}
   document.getElementById("campaignForm").classList.toggle("hidden",!user);
   document.getElementById("loginPrompt").classList.toggle("hidden",!!user);
 
@@ -836,7 +927,251 @@ async function updateAccount() {
 
   if (isAdmin) loadAdminCampaigns();
 }
+// LOAD USER'S FUNDRAISERS
+async function loadUserCampaigns() {
 
+  const list = document.getElementById("myCampaignList");
+
+  list.textContent = "Loading your fundraisers...";
+
+  const {data:sessionData,error:sessionError} =
+    await supabaseClient.auth.getSession();
+
+  const user = sessionData?.session?.user;
+
+  if (sessionError || !user) {
+    list.textContent = "Please log in to view your fundraisers.";
+    return;
+  }
+
+  const {data:campaigns,error} = await supabaseClient
+    .from("campaigns")
+    .select("*")
+    .eq("user_id",user.id)
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    list.textContent = "Unable to load your fundraisers: " + error.message;
+    return;
+  }
+
+  const myCampaigns = campaigns || [];
+
+  document.getElementById("totalMyCampaigns").textContent =
+    myCampaigns.length;
+
+  document.getElementById("approvedMyCampaigns").textContent =
+    myCampaigns.filter(c => c.status === "approved").length;
+
+  const {data:stats,error:statsError} = await supabaseClient
+    .rpc("get_campaign_fundraising_stats");
+
+  if (statsError) {
+    list.textContent = "Unable to load fundraising totals: " + statsError.message;
+    return;
+  }
+
+  const allStats = stats || [];
+
+  const totalRaised = myCampaigns.reduce((total,campaign) => {
+    const stat = allStats.find(
+      item => item.campaign_id === campaign.id
+    );
+
+    return total + Number(stat?.total_raised || 0);
+  },0);
+
+  document.getElementById("totalMyRaised").textContent =
+    "₦" + totalRaised.toLocaleString("en-NG");
+
+  list.innerHTML = "";
+
+  if (myCampaigns.length === 0) {
+    list.innerHTML =
+      '<p class="notice">You have not created any fundraisers yet.</p>';
+    return;
+  }
+
+  myCampaigns.forEach(campaign => {
+
+    const stat = allStats.find(
+      item => item.campaign_id === campaign.id
+    );
+
+    const raised = Number(stat?.total_raised || 0);
+    const donations = Number(stat?.donation_count || 0);
+
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = campaign.title;
+
+    const category = document.createElement("p");
+    category.textContent = "Category: " + campaign.category;
+
+    const status = document.createElement("span");
+    status.className = "status-badge status-" +
+      (["pending","approved","rejected"].includes(campaign.status)
+        ? campaign.status : "pending");
+
+    status.textContent =
+      campaign.status
+        ? campaign.status.charAt(0).toUpperCase() +
+          campaign.status.slice(1)
+        : "Unknown";
+
+    const target = document.createElement("p");
+    target.textContent =
+      "Target: ₦" +
+      Number(campaign.target_amount).toLocaleString("en-NG");
+
+    const raisedText = document.createElement("p");
+    raisedText.textContent =
+      "Amount raised: ₦" +
+      raised.toLocaleString("en-NG");
+
+    const donationText = document.createElement("p");
+    donationText.textContent =
+      donations + " successful donations";
+
+    card.append(
+      title,
+      category,
+      status,
+      target,
+      raisedText,
+      donationText
+    );
+
+    if (campaign.image_url) {
+      const img = document.createElement("img");
+      img.src = campaign.image_url;
+      img.alt = campaign.title;
+      card.appendChild(img);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
+
+    const editButton = document.createElement("button");
+    editButton.className = "button outline";
+    editButton.textContent = "Edit Fundraiser";
+
+    editButton.onclick = () => editMyCampaign(campaign);
+
+    actions.appendChild(editButton);
+    card.appendChild(actions);
+
+    list.appendChild(card);
+
+  });
+}
+
+
+// EDIT FUNDRAISER
+async function editMyCampaign(campaign) {
+
+  if (campaign.status === "rejected") {
+    alert("This fundraiser was rejected. Please contact HelpBridge support.");
+    return;
+  }
+
+  const title = prompt("Edit fundraiser title:",campaign.title);
+
+  if (title === null) return;
+
+  if (!title.trim()) {
+    alert("Fundraiser title cannot be empty.");
+    return;
+  }
+
+  const category = prompt(
+    "Enter category: Medical, Education, Emergency, Personal, Business or Charity",
+    campaign.category
+  );
+
+  if (category === null) return;
+
+  const validCategories = [
+    "Medical","Education","Emergency",
+    "Personal","Business","Charity"
+  ];
+
+  if (!validCategories.includes(category.trim())) {
+    alert("Please enter a valid category.");
+    return;
+  }
+
+  const targetInput = prompt(
+    "Enter fundraising target in Naira:",
+    campaign.target_amount
+  );
+
+  if (targetInput === null) return;
+
+  const target = Number(targetInput);
+
+  if (!Number.isFinite(target) || target <= 0) {
+    alert("Please enter a valid fundraising target.");
+    return;
+  }
+
+  const story = prompt(
+    "Edit your fundraiser story:",
+    campaign.story
+  );
+
+  if (story === null) return;
+
+  if (!story.trim()) {
+    alert("Your fundraiser story cannot be empty.");
+    return;
+  }
+
+  const {data:sessionData} =
+    await supabaseClient.auth.getSession();
+
+  const user = sessionData?.session?.user;
+
+  if (!user) {
+    alert("Please log in again.");
+    return;
+  }
+
+  const updates = {
+    title:title.trim(),
+    category:category.trim(),
+    target_amount:target,
+    story:story.trim()
+  };
+
+  // Pending campaigns stay pending.
+  // Approved campaigns return to pending for admin review.
+  if (campaign.status === "approved") {
+    updates.status = "pending";
+  }
+
+  const {error} = await supabaseClient
+    .from("campaigns")
+    .update(updates)
+    .eq("id",campaign.id)
+    .eq("user_id",user.id);
+
+  if (error) {
+    alert("Unable to update fundraiser: " + error.message);
+    return;
+  }
+
+  alert(
+    campaign.status === "approved"
+      ? "Changes saved. Your fundraiser is now awaiting admin approval."
+      : "Fundraiser updated successfully!"
+  );
+
+  await loadUserCampaigns();
+  await loadCampaigns();
+}
 // ADMIN CAMPAIGNS
 async function loadAdminCampaigns() {
 
