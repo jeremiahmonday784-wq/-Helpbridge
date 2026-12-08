@@ -134,7 +134,16 @@ footer{background:#102d50;color:white;text-align:center;padding:30px}
     <p id="message"></p>
   </div>
 </section>
+<section class="section hidden" id="adminDashboard">
+  <h2>HelpBridge Admin Dashboard</h2>
+  <p style="text-align:center;margin-bottom:25px">
+    Review and manage fundraiser submissions.
+  </p>
 
+  <div id="adminCampaignList" class="campaigns">
+    Loading submissions...
+  </div>
+</section>
 <footer>
   <h3>HelpBridge</h3>
   <p>Together, We Make Hope Possible.</p>
@@ -229,8 +238,102 @@ async function updateAccount() {
 
   document.getElementById("campaignForm").classList.toggle("hidden", !user);
   document.getElementById("loginPrompt").classList.toggle("hidden", !!user);
+
+  let isAdmin = false;
+
+  if (user) {
+    const {data: adminData} = await supabaseClient
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    isAdmin = !!adminData;
+  }
+
+  document.getElementById("adminDashboard")
+    .classList.toggle("hidden", !isAdmin);
+
+  if (isAdmin) {
+    loadAdminCampaigns();
+  }
+}
+async function loadAdminCampaigns() {
+  const list = document.getElementById("adminCampaignList");
+
+  list.textContent = "Loading campaigns...";
+
+  const {data, error} = await supabaseClient
+    .from("campaigns")
+    .select("*")
+    .eq("status", "pending")
+    .order("created_at", {ascending: false});
+
+  if (error) {
+    list.textContent = "Unable to load campaigns: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "No campaigns awaiting approval.";
+    return;
+  }
+
+  list.innerHTML = "";
+
+  data.forEach(campaign => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = campaign.title;
+
+    const category = document.createElement("p");
+    category.textContent = "Category: " + campaign.category;
+
+    const story = document.createElement("p");
+    story.textContent = campaign.story;
+
+    const target = document.createElement("p");
+    target.textContent = "Target: ₦" +
+      Number(campaign.target_amount).toLocaleString("en-NG");
+
+    const approve = document.createElement("button");
+    approve.className = "button";
+    approve.textContent = "Approve";
+    approve.onclick = () => updateCampaignStatus(campaign.id, "approved");
+
+    const reject = document.createElement("button");
+    reject.className = "button";
+    reject.style.background = "#c0392b";
+    reject.textContent = "Reject";
+    reject.onclick = () => updateCampaignStatus(campaign.id, "rejected");
+
+    card.append(title, category, story, target, approve, reject);
+    list.appendChild(card);
+  });
 }
 
+async function updateCampaignStatus(id, status) {
+  const confirmed = confirm(
+    "Are you sure you want to " + status + " this campaign?"
+  );
+
+  if (!confirmed) return;
+
+  const {error} = await supabaseClient
+    .from("campaigns")
+    .update({status: status})
+    .eq("id", id);
+
+  if (error) {
+    alert("Update failed: " + error.message);
+    return;
+  }
+
+  alert("Campaign " + status + " successfully!");
+  loadAdminCampaigns();
+}
 async function createCampaign() {
   campaignMessage.textContent = "";
 
