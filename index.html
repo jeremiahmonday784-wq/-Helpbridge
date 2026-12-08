@@ -87,7 +87,15 @@ footer{background:#102d50;color:white;text-align:center;padding:30px}
     </select>
 
     <input id="campaignTarget" type="number" min="1" step="0.01" placeholder="Fundraising target (₦)">
+<label for="campaignImage" style="display:block;margin-top:12px;font-weight:bold;">
+  Campaign Cover Photo
+</label>
 
+<input
+  id="campaignImage"
+  type="file"
+  accept="image/jpeg,image/png,image/webp"
+>
     <textarea id="campaignStory" placeholder="Explain why you are raising funds and how the money will help."></textarea>
 
     <button class="button" onclick="createCampaign()">Submit Fundraiser</button>
@@ -337,7 +345,7 @@ async function updateCampaignStatus(id, status) {
 async function createCampaign() {
   campaignMessage.textContent = "";
 
-  const {data: sessionData, error: sessionError} =
+  const { data: sessionData, error: sessionError } =
     await supabaseClient.auth.getSession();
 
   if (sessionError || !sessionData.session) {
@@ -349,22 +357,52 @@ async function createCampaign() {
   const category = document.getElementById("campaignCategory").value;
   const target = Number(document.getElementById("campaignTarget").value);
   const story = document.getElementById("campaignStory").value.trim();
+  const imageFile = document.getElementById("campaignImage").files[0];
 
   if (!title || !category || !story || !target || target <= 0) {
     campaignMessage.textContent = "Please complete all fields with a valid target.";
     return;
   }
 
+  if (imageFile && imageFile.size > 5 * 1024 * 1024) {
+    campaignMessage.textContent = "Image must be smaller than 5 MB.";
+    return;
+  }
+
   campaignMessage.textContent = "Submitting your fundraiser...";
 
-  const {error} = await supabaseClient
+  let imageUrl = null;
+
+  if (imageFile) {
+    const extension = imageFile.name.split(".").pop().toLowerCase();
+    const filePath = sessionData.session.user.id + "/" +
+      crypto.randomUUID() + "." + extension;
+
+    const { error: uploadError } = await supabaseClient.storage
+      .from("campaign-images")
+      .upload(filePath, imageFile);
+
+    if (uploadError) {
+      campaignMessage.textContent = "Image upload failed: " + uploadError.message;
+      return;
+    }
+
+    const { data: imageData } = supabaseClient.storage
+      .from("campaign-images")
+      .getPublicUrl(filePath);
+
+    imageUrl = imageData.publicUrl;
+  }
+
+  const { error } = await supabaseClient
     .from("campaigns")
     .insert({
       user_id: sessionData.session.user.id,
       title: title,
       category: category,
       target_amount: target,
-      story: story
+      story: story,
+      image_url: imageUrl
     });
 
   if (error) {
@@ -378,6 +416,7 @@ async function createCampaign() {
   document.getElementById("campaignCategory").value = "";
   document.getElementById("campaignTarget").value = "";
   document.getElementById("campaignStory").value = "";
+  document.getElementById("campaignImage").value = "";
 
   loadCampaigns();
 }
@@ -388,7 +427,7 @@ async function loadCampaigns() {
 
   const { data: campaigns, error } = await supabaseClient
     .from("campaigns")
-    .select("id,title,story,category,target_amount,created_at")
+    .select("id,title,story,category,target_amount,created_at,image_url")
     .eq("status", "approved")
     .order("created_at", { ascending: false });
 
@@ -398,7 +437,7 @@ async function loadCampaigns() {
   }
 
   if (!campaigns || campaigns.length === 0) {
-    list.innerHTML = "<p>No approved campaigns yet. Be the first to start one!</p>";
+    list.innerHTML = "<p>No approved campaigns yet.</p>";
     return;
   }
 
@@ -427,6 +466,17 @@ async function loadCampaigns() {
     const card = document.createElement("div");
     card.className = "card";
 
+    if (campaign.image_url) {
+      const image = document.createElement("img");
+      image.src = campaign.image_url;
+      image.alt = campaign.title;
+      image.style.width = "100%";
+      image.style.height = "200px";
+      image.style.objectFit = "cover";
+      image.style.borderRadius = "8px";
+      card.appendChild(image);
+    }
+
     const heading = document.createElement("h3");
     heading.textContent = campaign.title;
 
@@ -437,12 +487,10 @@ async function loadCampaigns() {
     story.textContent = campaign.story;
 
     const raisedText = document.createElement("p");
-    raisedText.textContent =
-      "Raised: ₦" + raised.toLocaleString("en-NG");
+    raisedText.textContent = "Raised: ₦" + raised.toLocaleString("en-NG");
 
     const target = document.createElement("p");
-    target.textContent =
-      "Target: ₦" + targetAmount.toLocaleString("en-NG");
+    target.textContent = "Target: ₦" + targetAmount.toLocaleString("en-NG");
 
     const count = document.createElement("p");
     count.textContent = donationCount + " successful donations";
@@ -451,7 +499,6 @@ async function loadCampaigns() {
     progress.max = 100;
     progress.value = percentage;
     progress.style.width = "100%";
-    progress.style.height = "14px";
 
     const percentageText = document.createElement("p");
     percentageText.textContent = percentage.toFixed(1) + "% funded";
