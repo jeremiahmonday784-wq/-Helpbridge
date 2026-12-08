@@ -421,8 +421,13 @@ async function loadCampaigns() {
     target.textContent = "Target: ₦" +
       Number(campaign.target_amount).toLocaleString("en-NG");
 
-    card.append(heading, category, story, target);
-    list.appendChild(card);
+    const donateButton = document.createElement("button");
+donateButton.className = "button";
+donateButton.textContent = "Donate Now";
+donateButton.onclick = () => startDonation(campaign.id);
+
+card.append(heading, category, story, target, donateButton);
+list.appendChild(card);
   });
 }
 async function startDonation(campaignId) {
