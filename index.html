@@ -386,25 +386,44 @@ async function loadCampaigns() {
   const list = document.getElementById("campaignList");
   list.innerHTML = "<p>Loading campaigns...</p>";
 
-  const {data, error} = await supabaseClient
+  const { data: campaigns, error } = await supabaseClient
     .from("campaigns")
     .select("id,title,story,category,target_amount,created_at")
     .eq("status", "approved")
-    .order("created_at", {ascending: false});
+    .order("created_at", { ascending: false });
 
   if (error) {
     list.innerHTML = "<p>Unable to load campaigns right now.</p>";
     return;
   }
 
-  if (!data || data.length === 0) {
+  if (!campaigns || campaigns.length === 0) {
     list.innerHTML = "<p>No approved campaigns yet. Be the first to start one!</p>";
+    return;
+  }
+
+  const { data: stats, error: statsError } =
+    await supabaseClient.rpc("get_campaign_fundraising_stats");
+
+  if (statsError) {
+    list.innerHTML = "<p>Unable to load fundraising totals.</p>";
     return;
   }
 
   list.innerHTML = "";
 
-  data.forEach(campaign => {
+  campaigns.forEach(campaign => {
+    const campaignStats = stats?.find(
+      item => item.campaign_id === campaign.id
+    );
+
+    const raised = Number(campaignStats?.total_raised || 0);
+    const donationCount = Number(campaignStats?.donation_count || 0);
+    const targetAmount = Number(campaign.target_amount);
+    const percentage = targetAmount > 0
+      ? Math.min((raised / targetAmount) * 100, 100)
+      : 0;
+
     const card = document.createElement("div");
     card.className = "card";
 
@@ -417,17 +436,44 @@ async function loadCampaigns() {
     const story = document.createElement("p");
     story.textContent = campaign.story;
 
+    const raisedText = document.createElement("p");
+    raisedText.textContent =
+      "Raised: ₦" + raised.toLocaleString("en-NG");
+
     const target = document.createElement("p");
-    target.textContent = "Target: ₦" +
-      Number(campaign.target_amount).toLocaleString("en-NG");
+    target.textContent =
+      "Target: ₦" + targetAmount.toLocaleString("en-NG");
+
+    const count = document.createElement("p");
+    count.textContent = donationCount + " successful donations";
+
+    const progress = document.createElement("progress");
+    progress.max = 100;
+    progress.value = percentage;
+    progress.style.width = "100%";
+    progress.style.height = "14px";
+
+    const percentageText = document.createElement("p");
+    percentageText.textContent = percentage.toFixed(1) + "% funded";
 
     const donateButton = document.createElement("button");
-donateButton.className = "button";
-donateButton.textContent = "Donate Now";
-donateButton.onclick = () => startDonation(campaign.id);
+    donateButton.className = "button";
+    donateButton.textContent = "Donate Now";
+    donateButton.onclick = () => startDonation(campaign.id);
 
-card.append(heading, category, story, target, donateButton);
-list.appendChild(card);
+    card.append(
+      heading,
+      category,
+      story,
+      raisedText,
+      target,
+      count,
+      progress,
+      percentageText,
+      donateButton
+    );
+
+    list.appendChild(card);
   });
 }
 async function startDonation(campaignId) {
