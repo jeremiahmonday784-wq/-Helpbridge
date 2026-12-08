@@ -3,237 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HelpBridge - Together, We Make Hope Possible</title>
+<title>HelpBridge</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: Arial, sans-serif;
-}
-
-body {
-  background: #f7f9fc;
-  color: #172b4d;
-}
-
-header {
-  background: white;
-  padding: 18px 6%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 2px 10px #0000000d;
-}
-
-.logo {
-  font-size: 25px;
-  font-weight: bold;
-  color: #123b70;
-}
-
-.logo span {
-  color: #16a36a;
-}
-
-nav a {
-  text-decoration: none;
-  color: #263b59;
-  margin-left: 20px;
-  font-size: 14px;
-}
-
-nav a:hover {
-  color: #16a36a;
-}
-
-.hero {
-  padding: 85px 8%;
-  text-align: center;
-  background: linear-gradient(135deg, #10366b, #176b75);
-  color: white;
-}
-
-.hero h1 {
-  font-size: 42px;
-  max-width: 750px;
-  margin: auto;
-  line-height: 1.2;
-}
-
-.hero p {
-  margin: 20px auto;
-  font-size: 17px;
-  line-height: 1.7;
-  max-width: 600px;
-  color: #e5edf6;
-}
-
-.button {
-  display: inline-block;
-  padding: 14px 25px;
-  margin: 10px 5px;
-  border-radius: 7px;
-  text-decoration: none;
-  font-weight: bold;
-  background: #16a36a;
-  color: white;
-}
-
-.button.secondary {
-  background: white;
-  color: #123b70;
-}
-
-.section {
-  padding: 60px 7%;
-}
-
-.section h2 {
-  text-align: center;
-  font-size: 29px;
-  margin-bottom: 12px;
-}
-
-.subtitle {
-  text-align: center;
-  color: #68778d;
-  margin-bottom: 35px;
-}
-
-.categories {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 15px;
-}
-
-.category {
-  background: white;
-  padding: 25px 10px;
-  text-align: center;
-  border-radius: 10px;
-  box-shadow: 0 3px 15px #00000008;
-  font-weight: bold;
-}
-
-.category div {
-  font-size: 28px;
-  margin-bottom: 10px;
-}
-
-.campaigns {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 22px;
-}
-
-.card {
-  background: white;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 4px 18px #0000000d;
-}
-
-.card-image {
-  height: 150px;
-  background: #dce9f2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 55px;
-}
-
-.card-content {
-  padding: 20px;
-}
-
-.card-content h3 {
-  margin-bottom: 10px;
-}
-
-.card-content p {
-  color: #68778d;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.progress {
-  height: 8px;
-  background: #e8edf2;
-  border-radius: 10px;
-  margin: 17px 0 10px;
-}
-
-.progress div {
-  height: 8px;
-  background: #16a36a;
-  border-radius: 10px;
-}
-
-.amount {
-  font-size: 13px;
-  color: #52647a;
-}
-
-.card-content button {
-  width: 100%;
-  margin-top: 15px;
-  padding: 12px;
-  border: none;
-  background: #123b70;
-  color: white;
-  border-radius: 6px;
-  font-weight: bold;
-}
-
-.cta {
-  background: #eaf4f1;
-  text-align: center;
-  padding: 65px 20px;
-}
-
-.cta h2 {
-  margin-bottom: 15px;
-}
-
-.cta p {
-  color: #68778d;
-  margin-bottom: 15px;
-}
-
-footer {
-  background: #102d50;
-  color: white;
-  text-align: center;
-  padding: 30px 15px;
-  line-height: 2;
-}
-
-footer p {
-  font-size: 13px;
-  color: #c5d3e2;
-}
-
-@media(max-width: 600px) {
-  header {
-    flex-direction: column;
-    gap: 15px;
-  }
-
-  nav a {
-    margin: 0 7px;
-    font-size: 13px;
-  }
-
-  .hero h1 {
-    font-size: 32px;
-  }
-
-  .hero {
-    padding: 65px 6%;
-  }
-}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f7f9fc;color:#172b4d}
+header{background:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.logo{font-size:25px;font-weight:bold;color:#123b70}
+.logo span{color:#16a36a}
+nav a{margin:8px;text-decoration:none;color:#263b59}
+.hero{text-align:center;padding:75px 6%;background:linear-gradient(135deg,#10366b,#176b75);color:white}
+.hero h1{font-size:38px}
+.hero p{margin:20px auto;line-height:1.6;max-width:600px}
+.button{display:inline-block;background:#16a36a;color:white;padding:13px 22px;border:0;border-radius:7px;text-decoration:none;margin:7px;cursor:pointer}
+.secondary{background:white;color:#123b70}
+.section{padding:50px 7%}
+.section h2{text-align:center;margin-bottom:25px}
+.categories,.campaigns{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:15px}
+.category,.card,.authbox{background:white;padding:22px;border-radius:10px;box-shadow:0 3px 15px #0000000d}
+.category{text-align:center;font-weight:bold}
+.category div{font-size:30px;margin-bottom:10px}
+.card{text-align:center}
+.card p{margin:12px 0;color:#68778d}
+.authbox{max-width:420px;margin:30px auto}
+.authbox input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd4df;border-radius:6px}
+.authbox button{width:100%;margin:8px 0}
+#message{text-align:center;margin:12px;color:#176b75}
+footer{background:#102d50;color:white;text-align:center;padding:30px}
+.hidden{display:none}
+@media(max-width:600px){.hero h1{font-size:30px}}
 </style>
 </head>
 
@@ -244,25 +44,19 @@ footer p {
   <nav>
     <a href="#home">Home</a>
     <a href="#campaigns">Campaigns</a>
-    <a href="#about">About</a>
+    <a href="#account">Account</a>
   </nav>
 </header>
 
 <section class="hero" id="home">
   <h1>Together, We Make Hope Possible.</h1>
-  <p>
-    Every act of kindness can change a life.
-    Start a fundraiser, support someone in need,
-    and become part of something meaningful.
-  </p>
-  <a href="#start" class="button">Start a Fundraiser</a>
+  <p>Every act of kindness can change a life. Start a fundraiser, support someone in need and become part of something meaningful.</p>
+  <a href="#account" class="button">Create an Account</a>
   <a href="#campaigns" class="button secondary">Explore Campaigns</a>
 </section>
 
 <section class="section">
   <h2>How Can You Help?</h2>
-  <p class="subtitle">Choose a cause that matters to you.</p>
-
   <div class="categories">
     <div class="category"><div>🏥</div>Medical</div>
     <div class="category"><div>🎓</div>Education</div>
@@ -274,67 +68,151 @@ footer p {
 </section>
 
 <section class="section" id="campaigns">
-  <h2>Campaigns That Need Your Support</h2>
-  <p class="subtitle">Discover causes and make a difference.</p>
-
+  <h2>Explore Fundraising Campaigns</h2>
   <div class="campaigns">
-
     <div class="card">
-      <div class="card-image">🏥</div>
-      <div class="card-content">
-        <h3>Medical Support</h3>
-        <p>Help someone facing unexpected medical expenses.</p>
-        <div class="progress"><div style="width:65%"></div></div>
-        <div class="amount">Demo campaign · ₦650,000 of ₦1,000,000</div>
-        <button onclick="alert('Campaign details coming soon!')">View Campaign</button>
-      </div>
+      <h3>Medical Support</h3>
+      <p>Example campaign. Help someone facing medical expenses.</p>
     </div>
-
     <div class="card">
-      <div class="card-image">🎓</div>
-      <div class="card-content">
-        <h3>Education for All</h3>
-        <p>Support students who need help paying school expenses.</p>
-        <div class="progress"><div style="width:40%"></div></div>
-        <div class="amount">Demo campaign · ₦200,000 of ₦500,000</div>
-        <button onclick="alert('Campaign details coming soon!')">View Campaign</button>
-      </div>
+      <h3>Education for All</h3>
+      <p>Example campaign. Support students with school expenses.</p>
     </div>
-
     <div class="card">
-      <div class="card-image">🏠</div>
-      <div class="card-content">
-        <h3>Emergency Assistance</h3>
-        <p>Help a family recover after an unexpected hardship.</p>
-        <div class="progress"><div style="width:30%"></div></div>
-        <div class="amount">Demo campaign · ₦150,000 of ₦500,000</div>
-        <button onclick="alert('Campaign details coming soon!')">View Campaign</button>
-      </div>
+      <h3>Emergency Assistance</h3>
+      <p>Example campaign. Help families facing hardship.</p>
     </div>
-
   </div>
 </section>
 
-<section class="cta" id="start">
-  <h2>Your Story Deserves to Be Heard.</h2>
-  <p>Start a fundraiser and let people come together to support you.</p>
-  <a href="mailto:hello@helpbridge.ng" class="button">Get Started</a>
-</section>
+<section class="section" id="account">
+  <h2>Your HelpBridge Account</h2>
 
-<section class="section" id="about">
-  <h2>About HelpBridge</h2>
-  <p class="subtitle">
-    HelpBridge is being built to connect people who need help
-    with people who are willing to give.
-    Our mission is to make generosity easier and more accessible.
-  </p>
+  <div class="authbox">
+    <div id="accountForms">
+      <h3>Create an account</h3>
+      <input id="signupEmail" type="email" placeholder="Email address">
+      <input id="signupPassword" type="password" placeholder="Create password">
+      <button class="button" onclick="signUp()">Sign Up</button>
+
+      <hr style="margin:18px 0">
+
+      <h3>Already registered? Log in</h3>
+      <input id="loginEmail" type="email" placeholder="Email address">
+      <input id="loginPassword" type="password" placeholder="Password">
+      <button class="button" onclick="signIn()">Log In</button>
+    </div>
+
+    <div id="loggedIn" class="hidden">
+      <h3>You're logged in!</h3>
+      <p id="userEmail"></p>
+      <button class="button" onclick="signOut()">Log Out</button>
+    </div>
+
+    <p id="message"></p>
+  </div>
 </section>
 
 <footer>
   <h3>HelpBridge</h3>
   <p>Together, We Make Hope Possible.</p>
-  <p>© 2026 HelpBridge. All rights reserved.</p>
+  <p>© 2026 HelpBridge</p>
 </footer>
+
+<script>
+const SUPABASE_URL = "https://dqtfgbsftyjpiggscuvc.supabase.co";
+
+// Replace the text below with your copied DEFAULT PUBLISHABLE KEY.
+const SUPABASE_KEY = "sb_publishable_aOP41CEiHppW7jEThuDNIQ_0wgd5JCn";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const message = document.getElementById("message");
+
+function showMessage(text) {
+  message.textContent = text;
+}
+
+async function signUp() {
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+
+  if (!email || !password) {
+    return showMessage("Enter your email and password.");
+  }
+
+  if (password.length < 6) {
+    return showMessage("Password must be at least 6 characters.");
+  }
+
+  showMessage("Creating your account...");
+
+  const {data, error} = await supabaseClient.auth.signUp({
+    email,
+    password
+  });
+
+  if (error) return showMessage(error.message);
+
+  if (data.session) {
+    showMessage("Account created successfully!");
+  } else {
+    showMessage("Check your email for a confirmation link.");
+  }
+
+  await updateAccount();
+}
+
+async function signIn() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!email || !password) {
+    return showMessage("Enter your email and password.");
+  }
+
+  showMessage("Logging in...");
+
+  const {error} = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) return showMessage(error.message);
+
+  showMessage("Login successful!");
+  await updateAccount();
+}
+
+async function signOut() {
+  const {error} = await supabaseClient.auth.signOut();
+
+  if (error) return showMessage(error.message);
+
+  showMessage("You have logged out.");
+  await updateAccount();
+}
+
+async function updateAccount() {
+  const {data} = await supabaseClient.auth.getSession();
+  const user = data.session?.user;
+
+  document.getElementById("accountForms").classList.toggle("hidden", !!user);
+  document.getElementById("loggedIn").classList.toggle("hidden", !user);
+
+  document.getElementById("userEmail").textContent =
+    user ? user.email : "";
+}
+
+supabaseClient.auth.onAuthStateChange(() => {
+  updateAccount();
+});
+
+updateAccount();
+</script>
 
 </body>
 </html>
