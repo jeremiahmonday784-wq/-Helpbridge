@@ -458,11 +458,40 @@ async function startDonation(campaignId) {
 
   window.location.href = data.authorization_url;
 }
+  async function verifyDonationReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const reference = params.get("reference");
+
+  if (!reference) return;
+
+  const { data, error } = await supabaseClient.functions.invoke(
+    "verify-donation",
+    { body: { reference } }
+  );
+
+  if (error || !data?.success) {
+    alert(
+      data?.message ||
+      data?.error ||
+      "We couldn't confirm your payment. Please contact HelpBridge support."
+    );
+    return;
+  }
+
+  alert("Thank you! Your donation has been confirmed.");
+
+  window.history.replaceState(
+    {},
+    document.title,
+    window.location.pathname
+  );
+}
 supabaseClient.auth.onAuthStateChange(() => {
   updateAccount();
 });
 
 updateAccount();
+verifyDonationReturn();
 loadCampaigns();
 </script>
 
