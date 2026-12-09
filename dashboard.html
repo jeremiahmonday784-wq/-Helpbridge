@@ -24,6 +24,21 @@ nav a:hover{color:#15966c}
 .btn{display:inline-block;border:0;border-radius:8px;padding:12px 18px;background:#15966c;color:white;text-decoration:none;font-size:13px;font-weight:800;cursor:pointer}
 .btn.secondary{background:#142d4e}
 .btn.light{background:white;color:#15966c;border:1px solid #cce8dc}
+.admin-badge{
+display:inline-block;
+margin-top:12px;
+padding:7px 14px;
+border-radius:20px;
+background:#e6f7ef;
+color:#08794f;
+font-size:12px;
+font-weight:900;
+letter-spacing:1px;
+}
+.admin-button{
+background:#142d4e;
+border:2px solid #15966c;
+}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:30px}
 .stat{background:white;border:1px solid #e7edf2;border-radius:13px;padding:22px;box-shadow:0 5px 20px rgba(20,45,78,.04)}
 .stat small{display:block;color:#8290a2;font-weight:700;font-size:12px}
@@ -37,18 +52,8 @@ nav a:hover{color:#15966c}
 .campaign img{width:100%;height:160px;object-fit:cover;border-radius:9px;margin-bottom:12px}
 .campaign h3{color:#142d4e;font-size:17px;margin-bottom:7px;overflow-wrap:anywhere}
 .campaign p{font-size:13px;color:#8290a2;margin:6px 0;overflow-wrap:anywhere}
-.campaign-actions{
-display:flex;
-gap:8px;
-flex-wrap:wrap;
-margin-top:15px;
-}
-.campaign-actions .btn{
-flex:1;
-text-align:center;
-padding:10px;
-font-size:12px;
-}
+.campaign-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.campaign-actions .btn{flex:1;text-align:center;padding:10px;font-size:12px}
 .status{display:inline-block;padding:5px 10px;border-radius:30px;font-size:11px;font-weight:800;text-transform:capitalize;background:#edf2f7;color:#53657a;margin:5px 0}
 .status.approved{background:#e5f7ee;color:#128254}
 .status.pending{background:#fff4dc;color:#a16b00}
@@ -106,9 +111,22 @@ nav a{font-size:12px}
 <h1>Welcome to your Dashboard</h1>
 <p>Manage your fundraising activity and track the difference you're making.</p>
 
+<div id="adminBadge" class="admin-badge hidden">
+✓ HELPBRIDGE ADMIN
+</div>
+
 <div class="actions">
+
 <a href="create.html" class="btn">+ Start a Fundraiser</a>
-<button class="btn light" onclick="loadDashboard()">Refresh Dashboard</button>
+
+<button class="btn light" onclick="loadDashboard()">
+Refresh Dashboard
+</button>
+
+<a href="admin.html" id="adminButton" class="btn admin-button hidden">
+Open Admin Dashboard
+</a>
+
 </div>
 </section>
 
@@ -187,6 +205,33 @@ SUPABASE_KEY
 const money = value =>
 "₦" + Number(value || 0).toLocaleString("en-NG");
 
+async function checkAdmin(user){
+
+const badge = document.getElementById("adminBadge");
+const button = document.getElementById("adminButton");
+
+badge.classList.add("hidden");
+button.classList.add("hidden");
+
+if(!user)return;
+
+const {data:admin,error} = await supabaseClient
+.from("admin_users")
+.select("user_id")
+.eq("user_id",user.id)
+.maybeSingle();
+
+if(error){
+console.error("Admin verification failed:",error.message);
+return;
+}
+
+if(admin){
+badge.classList.remove("hidden");
+button.classList.remove("hidden");
+}
+}
+
 async function loadDashboard(){
 
 const loading = document.getElementById("loading");
@@ -212,6 +257,8 @@ loading.classList.add("hidden");
 loginRequired.classList.remove("hidden");
 return;
 }
+
+await checkAdmin(user);
 
 const {data:campaigns,error} = await supabaseClient
 .from("campaigns")
@@ -336,10 +383,10 @@ actions.appendChild(notice);
 
 card.appendChild(actions);
 list.appendChild(card);
-list.appendChild(card);
 
 });
 }
+
 async function startDonation(campaignId){
 
 const donorName = prompt("Enter your full name:");
@@ -384,6 +431,7 @@ alert("Donation failed: " + error.message);
 }
 
 }
+
 async function loadDonations(campaigns){
 
 const list = document.getElementById("donationList");
