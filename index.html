@@ -941,20 +941,80 @@ if (user) {
 }
   // LOAD DONATION HISTORY
 async function loadDonationHistory() {
-
   const list = document.getElementById("myDonationList");
 
   list.textContent = "Loading donation history...";
 
-  const {data:sessionData} =
-    await supabaseClient.auth.getSession();
-
+  const {data:sessionData} = await supabaseClient.auth.getSession();
   const user = sessionData?.session?.user;
 
   if (!user) {
     list.textContent = "Please log in to view donations.";
     return;
   }
+
+  const {data:campaigns,error:campaignError} = await supabaseClient
+    .from("campaigns")
+    .select("id,title")
+    .eq("user_id",user.id);
+
+  if (campaignError) {
+    list.textContent = "Unable to load fundraisers: " + campaignError.message;
+    return;
+  }
+
+  if (!campaigns || campaigns.length === 0) {
+    list.innerHTML = '<p class="notice">No donations yet.</p>';
+    return;
+  }
+
+  const campaignIds = campaigns.map(c => c.id);
+
+  const {data:donations,error} = await supabaseClient
+    .from("donations")
+    .select("campaign_id,donor_name,amount,status,created_at")
+    .in("campaign_id",campaignIds)
+    .eq("status","successful")
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    list.textContent = "Unable to load donations: " + error.message;
+    return;
+  }
+
+  list.innerHTML = "";
+
+  if (!donations || donations.length === 0) {
+    list.innerHTML = '<p class="notice">No successful donations yet. Your supporters will appear here.</p>';
+    return;
+  }
+
+  donations.forEach(donation => {
+    const campaign = campaigns.find(c => c.id === donation.campaign_id);
+
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const donor = document.createElement("h3");
+    donor.textContent = donation.donor_name || "Anonymous donor";
+
+    const fundraiser = document.createElement("p");
+    fundraiser.textContent = "Fundraiser: " + (campaign?.title || "Unknown campaign");
+
+    const amount = document.createElement("p");
+    amount.textContent = "Amount: ₦" + Number(donation.amount).toLocaleString("en-NG");
+
+    const date = document.createElement("p");
+    date.textContent = "Date: " + new Date(donation.created_at).toLocaleDateString("en-NG");
+
+    const status = document.createElement("span");
+    status.className = "status-badge status-approved";
+    status.textContent = "Successful";
+
+    card.append(donor,fundraiser,amount,date,status);
+    list.appendChild(card);
+  });
+}
 
   // Get the user's fundraisers
   const {data:campaigns,error:campaignError} = await supabaseClient
