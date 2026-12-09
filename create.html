@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10345b">
+<title>Start a Fundraiser | HelpBridge</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+ --navy:#10345b;
+ --green:#16a36a;
+ --paper:#f5f8fb;
+ --ink:#172b42;
+ --muted:#68798b;
+ --line:#e5ebf1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:var(--paper);
+ color:var(--ink);
+ line-height:1.6;
+}
+header{
+ background:white;
+ padding:16px 6%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:15px;
+ border-bottom:1px solid var(--line);
+}
+.logo{
+ font-size:25px;
+ font-weight:900;
+ color:var(--navy);
+ text-decoration:none;
+}
+.logo span{color:var(--green)}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+nav a{
+ text-decoration:none;
+ color:#42566c;
+ font-size:14px;
+ font-weight:700;
+}
+nav a:hover{color:var(--green)}
+.hero{
+ background:linear-gradient(120deg,#082546,#125b69);
+ color:white;
+ text-align:center;
+ padding:55px 20px;
+}
+.hero h1{font-size:clamp(30px,5vw,44px);margin-bottom:10px}
+.hero p{color:#e1edf4}
+.container{
+ max-width:680px;
+ margin:40px auto;
+ padding:0 18px;
+}
+.formbox{
+ background:white;
+ padding:30px;
+ border-radius:16px;
+ border:1px solid var(--line);
+ box-shadow:0 12px 34px rgba(16,52,91,.09);
+}
+h2{color:var(--navy);margin-bottom:8px}
+.description{color:var(--muted);margin-bottom:20px}
+label{
+ display:block;
+ margin-top:15px;
+ font-size:14px;
+ font-weight:700;
+ color:#40566c;
+}
+input,select,textarea{
+ width:100%;
+ padding:14px;
+ margin-top:7px;
+ border:1px solid #d6e0e8;
+ border-radius:9px;
+ font:inherit;
+ color:var(--ink);
+ background:white;
+}
+textarea{min-height:150px;resize:vertical}
+input:focus,select:focus,textarea:focus{
+ outline:none;
+ border-color:var(--green);
+}
+.button{
+ display:block;
+ width:100%;
+ margin-top:22px;
+ padding:14px;
+ background:var(--green);
+ color:white;
+ border:0;
+ border-radius:9px;
+ font-size:15px;
+ font-weight:800;
+ cursor:pointer;
+}
+.button:disabled{opacity:.6;cursor:not-allowed}
+#campaignMessage{
+ margin-top:16px;
+ text-align:center;
+ font-size:14px;
+}
+.notice{
+ background:#edf7f2;
+ padding:18px;
+ border-radius:10px;
+ text-align:center;
+}
+.notice a{color:var(--green);font-weight:bold}
+.hidden{display:none!important}
+footer{
+ background:#0c2948;
+ color:#dbe7ef;
+ text-align:center;
+ padding:30px 15px;
+ margin-top:50px;
+ font-size:13px;
+}
+@media(max-width:600px){
+ header{flex-direction:column;align-items:flex-start}
+ nav{gap:13px}
+ .formbox{padding:22px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <a class="logo" href="index.html">Help<span>Bridge</span></a>
+
+ <nav>
+  <a href="index.html">Home</a>
+  <a href="campaigns.html">Campaigns</a>
+  <a href="create.html">Start Fundraiser</a>
+  <a href="index.html#account">Account</a>
+  <a href="index.html#userDashboard">My Dashboard</a>
+ </nav>
+</header>
+
+<section class="hero">
+ <h1>Start a Fundraiser</h1>
+ <p>Your story matters. Let people come together to support your cause.</p>
+</section>
+
+<main class="container">
+
+ <div class="formbox">
+
+  <div id="loginPrompt" class="notice hidden">
+   <h2>Log in to continue</h2>
+   <p>You need a HelpBridge account before you can start a fundraiser.</p>
+   <a href="index.html#account">Go to Login / Sign Up</a>
+  </div>
+
+  <form id="campaignForm" class="hidden">
+
+   <h2>Tell us about your cause</h2>
+   <p class="description">
+    Complete the information below. Your fundraiser will be reviewed before it becomes publicly visible.
+   </p>
+
+   <label for="campaignTitle">Fundraiser Title</label>
+   <input
+    id="campaignTitle"
+    type="text"
+    maxlength="100"
+    placeholder="Give your fundraiser a clear title"
+    required
+   >
+
+   <label for="campaignCategory">Category</label>
+   <select id="campaignCategory" required>
+    <option value="">Choose a category</option>
+    <option value="Medical">Medical</option>
+    <option value="Education">Education</option>
+    <option value="Emergency">Emergency</option>
+    <option value="Personal">Personal</option>
+    <option value="Business">Business</option>
+    <option value="Charity">Charity</option>
+   </select>
+
+   <label for="campaignTarget">Fundraising Target (₦)</label>
+   <input
+    id="campaignTarget"
+    type="number"
+    min="1"
+    step="0.01"
+    placeholder="Enter your fundraising target"
+    required
+   >
+
+   <label for="campaignImage">Campaign Cover Photo</label>
+   <input
+    id="campaignImage"
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+   >
+   <small>JPEG, PNG or WEBP. Maximum file size: 5 MB.</small>
+
+   <label for="campaignStory">Your Story</label>
+   <textarea
+    id="campaignStory"
+    placeholder="Explain why you are raising funds and how the money will help."
+    required
+   ></textarea>
+
+   <button class="button" id="submitButton" type="submit">
+    Submit Fundraiser
+   </button>
+
+   <p id="campaignMessage" aria-live="polite"></p>
+
+  </form>
+
+ </div>
+
+</main>
+
+<footer>
+ <div class="logo" style="color:white">Help<span>Bridge</span></div>
+ <p>Together, We Make Hope Possible.</p>
+ <p>© 2026 HelpBridge. Every act of kindness matters.</p>
+</footer>
+
+<script>
+const SUPABASE_URL = "https://dqtfgbsftyjpiggscuvc.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_aOP41CEiHppW7jEThuDNIQ_0wgd5JCn";
+
+const supabaseClient = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const form = document.getElementById("campaignForm");
+const loginPrompt = document.getElementById("loginPrompt");
+const message = document.getElementById("campaignMessage");
+const submitButton = document.getElementById("submitButton");
+
+async function checkLogin(){
+ const {data,error} = await supabaseClient.auth.getSession();
+
+ if(error){
+  message.textContent = "Unable to check your login. Please refresh the page.";
+  return;
+ }
+
+ const loggedIn = !!data.session;
+
+ form.classList.toggle("hidden",!loggedIn);
+ loginPrompt.classList.toggle("hidden",loggedIn);
+}
+
+form.addEventListener("submit",async function(event){
+
+ event.preventDefault();
+ message.textContent = "";
+
+ const {data:sessionData,error:sessionError} =
+  await supabaseClient.auth.getSession();
+
+ if(sessionError || !sessionData.session){
+  message.textContent = "Please log in first.";
+  return;
+ }
+
+ const user = sessionData.session.user;
+
+ const title = document.getElementById("campaignTitle").value.trim();
+ const category = document.getElementById("campaignCategory").value;
+ const target = Number(document.getElementById("campaignTarget").value);
+ const story = document.getElementById("campaignStory").value.trim();
+ const imageFile = document.getElementById("campaignImage").files[0];
+
+ if(!title || !category || !story || !target || target <= 0){
+  message.textContent = "Please complete all fields with a valid target.";
+  return;
+ }
+
+ if(imageFile && imageFile.size > 5 * 1024 * 1024){
+  message.textContent = "Image must be smaller than 5 MB.";
+  return;
+ }
+
+ if(imageFile && !["image/jpeg","image/png","image/webp"].includes(imageFile.type)){
+  message.textContent = "Please choose a JPEG, PNG or WEBP image.";
+  return;
+ }
+
+ submitButton.disabled = true;
+ submitButton.textContent = "Submitting...";
+ message.textContent = "Submitting your fundraiser...";
+
+ try{
+
+  let imageUrl = null;
+
+  if(imageFile){
+
+   const extension = imageFile.name.split(".").pop().toLowerCase();
+
+   const filePath = user.id + "/" + crypto.randomUUID() + "." + extension;
+
+   const {error:uploadError} = await supabaseClient
+    .storage
+    .from("campaign-images")
+    .upload(filePath,imageFile);
+
+   if(uploadError){
+    message.textContent = "Image upload failed: " + uploadError.message;
+    return;
+   }
+
+   const {data:imageData} = supabaseClient
+    .storage
+    .from("campaign-images")
+    .getPublicUrl(filePath);
+
+   imageUrl = imageData.publicUrl;
+  }
+
+  const {error} = await supabaseClient
+   .from("campaigns")
+   .insert({
+    user_id:user.id,
+    title:title,
+    category:category,
+    target_amount:target,
+    story:story,
+    image_url:imageUrl
+   });
+
+  if(error){
+   message.textContent = "Submission failed: " + error.message;
+   return;
+  }
+
+  message.textContent = "Your fundraiser has been submitted for approval!";
+
+  form.reset();
+
+ }catch(error){
+
+  message.textContent = "Something went wrong: " + error.message;
+
+ }finally{
+
+  submitButton.disabled = false;
+  submitButton.textContent = "Submit Fundraiser";
+
+ }
+
+});
+
+supabaseClient.auth.onAuthStateChange(()=>{
+ checkLogin();
+});
+
+checkLogin();
+</script>
+
+</body>
+</html>
