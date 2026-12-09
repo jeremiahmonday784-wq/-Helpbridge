@@ -266,7 +266,7 @@ showMessage("Checking your admin access...");
 
 const {data:{session},error} =
 await supabaseClient.auth.getSession();
-
+console.log("Logged-in user ID:", session?.user?.id);
 if(error){
 showMessage("Unable to check your login session.","error");
 return;
