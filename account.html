@@ -212,6 +212,21 @@ cursor:pointer;
 }
 .logged .secondary{background:#142d4e}
 .logged .danger{background:#c94b4b}
+.admin-badge{
+display:inline-block;
+margin:10px 0;
+padding:7px 13px;
+border-radius:20px;
+background:#e6f7ef;
+color:#08794f;
+font-size:12px;
+font-weight:800;
+letter-spacing:1px;
+}
+.logged .admin-button{
+background:#142d4e;
+border:2px solid #15966c;
+}
 footer{
 text-align:center;
 padding:25px;
@@ -349,6 +364,15 @@ authentication provider. Never share your password with anyone.
 <p>You are currently signed in to HelpBridge.</p>
 <p id="userEmail"></p>
 
+<div id="adminBadge" class="admin-badge hidden">
+✓ HELPBRIDGE ADMIN
+</div>
+
+<button id="adminButton" class="admin-button hidden"
+onclick="location.href='admin.html'">
+Open Admin Dashboard
+</button>
+
 <button onclick="location.href='create.html'">
 Start a Fundraiser
 </button>
@@ -479,6 +503,30 @@ document.getElementById("loggedIn")
 
 document.getElementById("userEmail").textContent=
 user?user.email:"";
+
+const adminBadge=document.getElementById("adminBadge");
+const adminButton=document.getElementById("adminButton");
+
+adminBadge.classList.add("hidden");
+adminButton.classList.add("hidden");
+
+if(!user)return;
+
+const {data:admin,error}=await supabaseClient
+.from("admin_users")
+.select("user_id")
+.eq("user_id",user.id)
+.maybeSingle();
+
+if(error){
+console.error("Admin verification failed:",error.message);
+return;
+}
+
+if(admin){
+adminBadge.classList.remove("hidden");
+adminButton.classList.remove("hidden");
+}
 }
 
 supabaseClient.auth.onAuthStateChange(()=>{
