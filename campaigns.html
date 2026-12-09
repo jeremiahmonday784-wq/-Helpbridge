@@ -237,7 +237,9 @@ function renderCampaigns() {
     const details = document.createElement("button");
     details.className = "outline";
     details.textContent = "View Details";
-    details.onclick = () => showDetails(campaign, raised, target, count, percentage);
+    details.onclick = () => {
+  window.location.href = "campaign.html?id=" + encodeURIComponent(campaign.id);
+};
 
     const donate = document.createElement("button");
     donate.textContent = "Donate Now";
