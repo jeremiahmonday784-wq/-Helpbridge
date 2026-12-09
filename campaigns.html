@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d3158">
+<title>Explore Campaigns | HelpBridge</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --navy:#10345b;
+  --green:#16a36a;
+  --mint:#e9f8f1;
+  --ink:#172b42;
+  --muted:#68798b;
+  --paper:#f5f8fb;
+  --line:#e5ebf1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6}
+header{background:white;padding:16px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-size:25px;font-weight:900;color:var(--navy);text-decoration:none}
+.logo span{color:var(--green)}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+nav a{font-size:14px;font-weight:bold;text-decoration:none;color:#42566c}
+nav a:hover{color:var(--green)}
+.hero{background:linear-gradient(120deg,#082546,#125b69);color:white;text-align:center;padding:65px 20px}
+.hero h1{font-size:clamp(30px,5vw,48px);margin-bottom:12px}
+.hero p{color:#e1edf4}
+.section{max-width:1180px;margin:auto;padding:55px 20px}
+.heading{text-align:center;margin-bottom:30px}
+.heading h2{color:var(--navy);font-size:32px}
+.heading p{color:var(--muted)}
+.tools{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;max-width:850px;margin:0 auto 28px}
+input,select{width:100%;padding:14px;border:1px solid #d6e0e8;border-radius:9px;font-size:15px;background:white}
+button,.button{background:var(--green);color:white;border:0;padding:13px 19px;border-radius:9px;font-weight:bold;cursor:pointer;text-decoration:none;font-size:14px}
+.outline{background:white;color:var(--green);border:1px solid #b9e6d1}
+.campaigns{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 6px 24px rgba(16,52,91,.06);overflow:hidden}
+.card img{width:calc(100% + 36px);height:205px;object-fit:cover;margin:-18px -18px 15px}
+.card h3{color:var(--navy);margin:8px 0}
+.card p{font-size:14px;color:var(--muted);margin:7px 0;overflow-wrap:anywhere}
+.category{display:inline-block;background:var(--mint);color:#08784a;padding:5px 10px;border-radius:25px;font-size:12px;font-weight:bold}
+.story{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+progress{width:100%;height:10px;accent-color:var(--green);margin:10px 0}
+.actions{display:flex;gap:8px;margin-top:15px}
+.actions button{flex:1;padding:11px 8px}
+.notice{background:#edf7f2;color:#176b4b;padding:18px;text-align:center;border-radius:10px;grid-column:1/-1}
+footer{background:#0c2948;color:#dbe7ef;text-align:center;padding:35px 20px}
+footer p{font-size:13px;margin:5px}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:50;align-items:center;justify-content:center;padding:18px}
+.modal.open{display:flex}
+.modal-box{background:white;width:min(650px,100%);max-height:90vh;overflow:auto;border-radius:15px;padding:25px;position:relative}
+.modal-box img{width:100%;max-height:280px;object-fit:cover;border-radius:10px}
+.modal-box h2{color:var(--navy);margin:12px 0}
+.modal-box p{white-space:pre-wrap;margin:12px 0;color:var(--muted)}
+.close{position:absolute;right:12px;top:10px;background:#edf1f5;color:#333;border-radius:50%;padding:7px 12px}
+@media(max-width:650px){
+ header{align-items:flex-start;flex-direction:column}
+ .tools{grid-template-columns:1fr}
+ .actions{flex-direction:column}
+ .section{padding:40px 16px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<a class="logo" href="index.html">Help<span>Bridge</span></a>
+<nav>
+<a href="index.html">Home</a>
+<a href="campaigns.html">Explore Campaigns</a>
+<a href="index.html#create">Start Fundraiser</a>
+<a href="index.html#account">Account</a>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Explore Fundraising Campaigns</h1>
+<p>Discover causes that matter and help make someone's story a success.</p>
+</section>
+
+<section class="section">
+<div class="heading">
+<h2>Find a Cause to Support</h2>
+<p>Every donation brings someone closer to their goal.</p>
+</div>
+
+<div class="tools">
+<input id="campaignSearch" type="search" placeholder="Search fundraisers...">
+
+<select id="campaignFilter">
+<option value="">All categories</option>
+<option value="Medical">Medical</option>
+<option value="Education">Education</option>
+<option value="Emergency">Emergency</option>
+<option value="Personal">Personal</option>
+<option value="Business">Business</option>
+<option value="Charity">Charity</option>
+</select>
+
+<button class="outline" onclick="resetFilters()">Clear Filters</button>
+</div>
+
+<div class="campaigns" id="campaignList">
+<p>Loading campaigns...</p>
+</div>
+</section>
+
+<footer>
+<div class="logo" style="color:white">Help<span>Bridge</span></div>
+<p>Together, We Make Hope Possible.</p>
+<p>© 2026 HelpBridge. Every act of kindness matters.</p>
+</footer>
+
+<div class="modal" id="detailsModal" onclick="if(event.target===this)closeDetails()">
+<div class="modal-box">
+<button class="close" onclick="closeDetails()">✕</button>
+<div id="detailsContent"></div>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://dqtfgbsftyjpiggscuvc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_aOP41CEiHppW7jEThuDNIQ_0wgd5JCn";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let approvedCampaigns = [];
+let campaignStats = [];
+
+async function loadCampaigns() {
+  const list = document.getElementById("campaignList");
+  list.innerHTML = "<p>Loading campaigns...</p>";
+
+  const {data, error} = await supabaseClient
+    .from("campaigns")
+    .select("id,title,story,category,target_amount,created_at,image_url")
+    .eq("status", "approved")
+    .order("created_at", {ascending:false});
+
+  if(error) {
+    list.innerHTML = '<p class="notice">Unable to load campaigns. Please try again later.</p>';
+    return;
+  }
+
+  approvedCampaigns = data || [];
+
+  if(approvedCampaigns.length === 0) {
+    list.innerHTML = '<p class="notice">No approved campaigns yet. Please check back soon.</p>';
+    return;
+  }
+
+  const {data:stats, error:statsError} =
+    await supabaseClient.rpc("get_campaign_fundraising_stats");
+
+  if(statsError) {
+    list.innerHTML = '<p class="notice">Unable to load fundraising totals.</p>';
+    return;
+  }
+
+  campaignStats = stats || [];
+  renderCampaigns();
+}
+
+function renderCampaigns() {
+  const list = document.getElementById("campaignList");
+  const search = document.getElementById("campaignSearch").value.trim().toLowerCase();
+  const category = document.getElementById("campaignFilter").value;
+
+  const filtered = approvedCampaigns.filter(campaign => {
+    const matchesCategory = !category || campaign.category === category;
+    const searchable = (campaign.title + " " + campaign.story + " " + campaign.category).toLowerCase();
+    return matchesCategory && (!search || searchable.includes(search));
+  });
+
+  list.innerHTML = "";
+
+  if(filtered.length === 0) {
+    list.innerHTML = '<p class="notice">No fundraisers match your search. Try another search.</p>';
+    return;
+  }
+
+  filtered.forEach(campaign => {
+    const stats = campaignStats.find(item => item.campaign_id === campaign.id);
+    const raised = Number(stats?.total_raised || 0);
+    const count = Number(stats?.donation_count || 0);
+    const target = Number(campaign.target_amount);
+    const percentage = target > 0 ? Math.min(raised / target * 100, 100) : 0;
+
+    const card = document.createElement("article");
+    card.className = "card";
+
+    if(campaign.image_url) {
+      const image = document.createElement("img");
+      image.src = campaign.image_url;
+      image.alt = campaign.title;
+      image.loading = "lazy";
+      card.appendChild(image);
+    }
+
+    const label = document.createElement("span");
+    label.className = "category";
+    label.textContent = campaign.category;
+
+    const title = document.createElement("h3");
+    title.textContent = campaign.title;
+
+    const story = document.createElement("p");
+    story.className = "story";
+    story.textContent = campaign.story;
+
+    const raisedText = document.createElement("p");
+    raisedText.textContent = "Raised: ₦" + raised.toLocaleString("en-NG");
+
+    const targetText = document.createElement("p");
+    targetText.textContent = "Target: ₦" + target.toLocaleString("en-NG");
+
+    const donors = document.createElement("p");
+    donors.textContent = count + " successful donations";
+
+    const progress = document.createElement("progress");
+    progress.max = 100;
+    progress.value = percentage;
+
+    const percentageText = document.createElement("p");
+    percentageText.textContent = percentage.toFixed(1) + "% funded";
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const details = document.createElement("button");
+    details.className = "outline";
+    details.textContent = "View Details";
+    details.onclick = () => showDetails(campaign, raised, target, count, percentage);
+
+    const donate = document.createElement("button");
+    donate.textContent = "Donate Now";
+    donate.onclick = () => startDonation(campaign.id);
+
+    actions.append(details, donate);
+    card.append(label, title, story, raisedText, targetText, donors, progress, percentageText, actions);
+    list.appendChild(card);
+  });
+}
+
+function resetFilters() {
+  document.getElementById("campaignSearch").value = "";
+  document.getElementById("campaignFilter").value = "";
+  renderCampaigns();
+}
+
+document.getElementById("campaignSearch").addEventListener("input", renderCampaigns);
+document.getElementById("campaignFilter").addEventListener("change", renderCampaigns);
+
+function showDetails(campaign, raised, target, count, percentage) {
+  const box = document.getElementById("detailsContent");
+  box.innerHTML = "";
+
+  if(campaign.image_url) {
+    const image = document.createElement("img");
+    image.src = campaign.image_url;
+    image.alt = campaign.title;
+    box.appendChild(image);
+  }
+
+  const title = document.createElement("h2");
+  title.textContent = campaign.title;
+
+  const category = document.createElement("span");
+  category.className = "category";
+  category.textContent = campaign.category;
+
+  const story = document.createElement("p");
+  story.textContent = campaign.story;
+
+  const totals = document.createElement("p");
+  totals.textContent = "Raised: ₦" + raised.toLocaleString("en-NG") +
+    " of ₦" + target.toLocaleString("en-NG");
+
+  const donors = document.createElement("p");
+  donors.textContent = count + " successful donations · " + percentage.toFixed(1) + "% funded";
+
+  const progress = document.createElement("progress");
+  progress.max = 100;
+  progress.value = percentage;
+
+  const donate = document.createElement("button");
+  donate.textContent = "Donate to this cause";
+  donate.onclick = () => {
+    closeDetails();
+    startDonation(campaign.id);
+  };
+
+  box.append(title, category, story, totals, donors, progress, donate);
+  document.getElementById("detailsModal").classList.add("open");
+}
+
+function closeDetails() {
+  document.getElementById("detailsModal").classList.remove("open");
+}
+
+async function startDonation(campaignId) {
+  const donorName = prompt("Enter your full name:");
+  if(!donorName?.trim()) return;
+
+  const donorEmail = prompt("Enter your email address:");
+  if(!donorEmail?.trim()) return;
+
+  const amount = Number(prompt("Enter donation amount in Naira:"));
+
+  if(!Number.isFinite(amount) || amount < 100) {
+    alert("Minimum donation is ₦100.");
+    return;
+  }
+
+  const {data, error} = await supabaseClient.functions.invoke(
+    "initialize-donation",
+    {
+      body: {
+        campaign_id:campaignId,
+        donor_name:donorName.trim(),
+        donor_email:donorEmail.trim(),
+        amount
+      }
+    }
+  );
+
+  if(error) {
+    let details = error.message;
+    try {
+      const response = await error.context.json();
+      details = response.error || response.message || details;
+    } catch(e) {}
+    alert("Donation error: " + details);
+    return;
+  }
+
+  if(!data?.authorization_url) {
+    alert(data?.error || "Unable to start payment.");
+    return;
+  }
+
+  window.location.href = data.authorization_url;
+}
+
+async function verifyDonationReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const reference = params.get("reference");
+
+  if(!reference) return;
+
+  const {data, error} = await supabaseClient.functions.invoke(
+    "verify-donation",
+    {body:{reference}}
+  );
+
+  if(error || !data?.success) {
+    alert(data?.message || data?.error || "We couldn't confirm your payment. Please contact HelpBridge support.");
+    return;
+  }
+
+  alert("Thank you! Your donation has been confirmed.");
+  window.history.replaceState({}, document.title, window.location.pathname);
+  await loadCampaigns();
+}
+
+loadCampaigns();
+verifyDonationReturn();
+</script>
+
+</body>
+</html>
