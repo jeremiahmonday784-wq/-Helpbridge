@@ -971,11 +971,10 @@ async function loadDonationHistory() {
   const campaignIds = campaigns.map(c => c.id);
 
   const {data:donations,error} = await supabaseClient
-    .from("donations")
-    .select("campaign_id,donor_name,amount,status,created_at")
-    .in("campaign_id",campaignIds)
-    .eq("status","successful")
-    .order("created_at",{ascending:false});
+  .from("donations")
+  .select("campaign_id,donor_name,amount,status,created_at")
+  .in("campaign_id",campaignIds)
+  .order("created_at",{ascending:false});
 
   if (error) {
     list.textContent = "Unable to load donations: " + error.message;
