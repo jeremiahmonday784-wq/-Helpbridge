@@ -497,52 +497,88 @@ async function loadCampaign(){
   document.title = campaign.title + " | HelpBridge";
 }
 
-async function startDonation(campaignId){
+let selectedCampaignId = null;
 
-  const donorName = prompt("Enter your full name:");
-  if(!donorName?.trim()) return;
-
-  const donorEmail = prompt("Enter your email address:");
-  if(!donorEmail?.trim()) return;
-
-  const amount = Number(prompt("Enter donation amount in Naira:"));
-
-  if(!Number.isFinite(amount) || amount < 100){
-    alert("Minimum donation is ₦100.");
-    return;
-  }
-
-  const {data,error} = await supabaseClient.functions.invoke(
-    "initialize-donation",
-    {
-      body:{
-        campaign_id:campaignId,
-        donor_name:donorName.trim(),
-        donor_email:donorEmail.trim(),
-        amount
-      }
-    }
-  );
-
-  if(error){
-    let details = error.message;
-
-    try{
-      const response = await error.context.json();
-      details = response.error || response.message || details;
-    }catch(e){}
-
-    alert("Donation error: " + details);
-    return;
-  }
-
-  if(!data?.authorization_url){
-    alert(data?.error || "Unable to start payment.");
-    return;
-  }
-
-  window.location.href = data.authorization_url;
+function startDonation(campaignId) {
+  selectedCampaignId = campaignId;
+  document.getElementById("donationOverlay").style.display = "flex";
 }
+
+function closeDonation() {
+  document.getElementById("donationOverlay").style.display = "none";
+}
+
+document.querySelectorAll("[data-amount]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.getElementById("donationAmount").value = button.dataset.amount;
+
+    document.querySelectorAll("[data-amount]").forEach(item => {
+      item.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+  });
+});
+
+document.getElementById("donationAmount").addEventListener("input", () => {
+  document.querySelectorAll("[data-amount]").forEach(button => {
+    button.classList.remove("selected");
+  });
+});
+
+document.getElementById("donationForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const donorName = document.getElementById("donorName").value.trim();
+  const donorEmail = document.getElementById("donorEmail").value.trim();
+  const amount = Number(document.getElementById("donationAmount").value);
+  const submitButton = document.getElementById("donationSubmit");
+
+  if (!donorName || !donorEmail || !Number.isFinite(amount) || amount < 100) {
+    alert("Please enter valid donation details. Minimum donation is ₦100.");
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Preparing Secure Payment...";
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      "initialize-donation",
+      {
+        body: {
+          campaign_id: selectedCampaignId,
+          donor_name: donorName,
+          donor_email: donorEmail,
+          amount
+        }
+      }
+    );
+
+    if (error) {
+      let details = error.message;
+
+      try {
+        const response = await error.context.json();
+        details = response.error || response.message || details;
+      } catch (e) {}
+
+      throw new Error(details);
+    }
+
+    if (!data?.authorization_url) {
+      throw new Error(data?.error || "Unable to start payment.");
+    }
+
+    window.location.href = data.authorization_url;
+
+  } catch (error) {
+    alert("Donation error: " + error.message);
+
+    submitButton.disabled = false;
+    submitButton.textContent = "Continue to Payment";
+  }
+});
 
 async function shareCampaign(){
 
