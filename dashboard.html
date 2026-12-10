@@ -24,21 +24,9 @@ nav a:hover{color:#15966c}
 .btn{display:inline-block;border:0;border-radius:8px;padding:12px 18px;background:#15966c;color:white;text-decoration:none;font-size:13px;font-weight:800;cursor:pointer}
 .btn.secondary{background:#142d4e}
 .btn.light{background:white;color:#15966c;border:1px solid #cce8dc}
-.admin-badge{
-display:inline-block;
-margin-top:12px;
-padding:7px 14px;
-border-radius:20px;
-background:#e6f7ef;
-color:#08794f;
-font-size:12px;
-font-weight:900;
-letter-spacing:1px;
-}
-.admin-button{
-background:#142d4e;
-border:2px solid #15966c;
-}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.admin-badge{display:inline-block;margin-top:12px;padding:7px 14px;border-radius:20px;background:#e6f7ef;color:#08794f;font-size:12px;font-weight:900;letter-spacing:1px}
+.admin-button{background:#142d4e;border:2px solid #15966c}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:30px}
 .stat{background:white;border:1px solid #e7edf2;border-radius:13px;padding:22px;box-shadow:0 5px 20px rgba(20,45,78,.04)}
 .stat small{display:block;color:#8290a2;font-weight:700;font-size:12px}
@@ -67,6 +55,19 @@ td{color:#405269}
 .empty{text-align:center;color:#8290a2;padding:30px 10px;font-size:14px}
 .message{text-align:center;color:#b94b4b;padding:15px}
 .hidden{display:none!important}
+
+/* Campaign Updates */
+.updates-panel h2{font-size:20px;color:#142d4e}
+.updates-intro{font-size:13px;color:#8290a2;margin:5px 0 20px}
+.update-form label{display:block;font-size:13px;font-weight:800;color:#405269;margin:14px 0 6px}
+.update-form input,.update-form select,.update-form textarea{width:100%;padding:13px;border:1px solid #dce4eb;border-radius:8px;font:inherit;font-size:14px;color:#26374c;background:#fff;outline:none}
+.update-form input:focus,.update-form select:focus,.update-form textarea:focus{border-color:#15966c;box-shadow:0 0 0 3px rgba(21,150,108,.1)}
+.update-form textarea{resize:vertical;min-height:120px}
+.update-form button{margin-top:18px;width:100%}
+.update-message{font-size:13px;margin-top:14px;font-weight:700}
+.update-message.success{color:#128254}
+.update-message.error{color:#c43c3c}
+
 footer{text-align:center;padding:30px;color:#8290a2;font-size:12px}
 @media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){
@@ -111,70 +112,36 @@ nav a{font-size:12px}
 <h1>Welcome to your Dashboard</h1>
 <p>Manage your fundraising activity and track the difference you're making.</p>
 
-<div id="adminBadge" class="admin-badge hidden">
-✓ HELPBRIDGE ADMIN
-</div>
+<div id="adminBadge" class="admin-badge hidden">✓ HELPBRIDGE ADMIN</div>
 
 <div class="actions">
-
 <a href="create.html" class="btn">+ Start a Fundraiser</a>
-
-<button class="btn light" onclick="loadDashboard()">
-Refresh Dashboard
-</button>
-
-<a href="admin.html" id="adminButton" class="btn admin-button hidden">
-Open Admin Dashboard
-</a>
-
+<button class="btn light" onclick="loadDashboard()">Refresh Dashboard</button>
+<a href="admin.html" id="adminButton" class="btn admin-button hidden">Open Admin Dashboard</a>
 </div>
 </section>
 
 <section class="stats">
-<div class="stat">
-<small>Total Fundraisers</small>
-<strong id="totalCampaigns">0</strong>
-</div>
-
-<div class="stat green">
-<small>Total Raised</small>
-<strong id="totalRaised">₦0</strong>
-</div>
-
-<div class="stat">
-<small>Approved</small>
-<strong id="approvedCount">0</strong>
-</div>
-
-<div class="stat">
-<small>Pending</small>
-<strong id="pendingCount">0</strong>
-</div>
+<div class="stat"><small>Total Fundraisers</small><strong id="totalCampaigns">0</strong></div>
+<div class="stat green"><small>Total Raised</small><strong id="totalRaised">₦0</strong></div>
+<div class="stat"><small>Approved</small><strong id="approvedCount">0</strong></div>
+<div class="stat"><small>Pending</small><strong id="pendingCount">0</strong></div>
 </section>
 
 <section class="panel">
-<div class="panel-heading">
-<h2>My Fundraisers</h2>
-</div>
+<div class="panel-heading"><h2>My Fundraisers</h2></div>
 <div id="campaignList" class="campaigns">
 <p class="empty">Loading fundraisers...</p>
 </div>
 </section>
 
 <section class="panel">
-<div class="panel-heading">
-<h2>Donation History</h2>
-</div>
-
+<div class="panel-heading"><h2>Donation History</h2></div>
 <div class="table-wrap">
 <table>
 <thead>
 <tr>
-<th>Campaign</th>
-<th>Donor</th>
-<th>Amount</th>
-<th>Status</th>
-<th>Date</th>
+<th>Campaign</th><th>Donor</th><th>Amount</th><th>Status</th><th>Date</th>
 </tr>
 </thead>
 <tbody id="donationList">
@@ -184,30 +151,30 @@ Open Admin Dashboard
 </div>
 </section>
 
-<p id="dashboardMessage" class="message"></p>
+<!-- Campaign Updates -->
+<section class="panel updates-panel" id="campaignUpdates">
+<h2>Campaign Updates</h2>
+<p class="updates-intro">Keep your supporters informed about your campaign's progress.</p>
 
-</div>
-  <section class="dashboard-section" id="campaignUpdates">
-  <h2>Campaign Updates</h2>
-  <p>Keep your supporters informed about your campaign's progress.</p>
+<form id="updateForm" class="update-form">
+<label for="updateCampaign">Select Campaign</label>
+<select id="updateCampaign" required>
+<option value="">Loading your campaigns...</option>
+</select>
 
-  <form id="updateForm">
-    <label for="updateCampaign">Select Campaign</label>
-    <select id="updateCampaign" required>
-      <option value="">Loading your campaigns...</option>
-    </select>
+<label for="updateTitle">Update Title</label>
+<input type="text" id="updateTitle" maxlength="150" placeholder="e.g. Thank you for your support" required>
 
-    <label for="updateTitle">Update Title</label>
-    <input type="text" id="updateTitle" placeholder="e.g. Thank you for your support" required>
+<label for="updateContent">Your Update</label>
+<textarea id="updateContent" rows="5" placeholder="Share the latest news with your supporters..." required></textarea>
 
-    <label for="updateContent">Your Update</label>
-    <textarea id="updateContent" rows="5" placeholder="Share the latest news with your supporters..." required></textarea>
-
-    <button type="submit" id="updateSubmit">Post Update</button>
-  </form>
-
-  <div id="updateMessage"></div>
+<button type="submit" class="btn" id="updateSubmit">Post Update</button>
+<p id="updateMessage" class="update-message"></p>
+</form>
 </section>
+
+<p id="dashboardMessage" class="message"></p>
+</div>
 </main>
 
 <footer>
@@ -218,35 +185,24 @@ HelpBridge © 2026 · Together, We Make Hope Possible.
 const SUPABASE_URL = "https://dqtfgbsftyjpiggscuvc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_aOP41CEiHppW7jEThuDNIQ_0wgd5JCn";
 
-const supabaseClient = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const money = value =>
-"₦" + Number(value || 0).toLocaleString("en-NG");
+const money = value => "₦" + Number(value || 0).toLocaleString("en-NG");
 
 async function checkAdmin(user){
-
 const badge = document.getElementById("adminBadge");
 const button = document.getElementById("adminButton");
-
 badge.classList.add("hidden");
 button.classList.add("hidden");
-
 if(!user)return;
 
 const {data:admin,error} = await supabaseClient
-.from("admin_users")
-.select("user_id")
-.eq("user_id",user.id)
-.maybeSingle();
+.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
 
 if(error){
 console.error("Admin verification failed:",error.message);
 return;
 }
-
 if(admin){
 badge.classList.remove("hidden");
 button.classList.remove("hidden");
@@ -254,7 +210,6 @@ button.classList.remove("hidden");
 }
 
 async function loadDashboard(){
-
 const loading = document.getElementById("loading");
 const loginRequired = document.getElementById("loginRequired");
 const dashboard = document.getElementById("dashboardContent");
@@ -263,8 +218,7 @@ loading.classList.remove("hidden");
 loginRequired.classList.add("hidden");
 dashboard.classList.add("hidden");
 
-const {data:sessionData,error:sessionError} =
-await supabaseClient.auth.getSession();
+const {data:sessionData,error:sessionError} = await supabaseClient.auth.getSession();
 
 if(sessionError){
 loading.textContent = "Unable to check your login. Please refresh.";
@@ -282,9 +236,7 @@ return;
 await checkAdmin(user);
 
 const {data:campaigns,error} = await supabaseClient
-.from("campaigns")
-.select("*")
-.eq("user_id",user.id)
+.from("campaigns").select("*").eq("user_id",user.id)
 .order("created_at",{ascending:false});
 
 if(error){
@@ -293,7 +245,6 @@ return;
 }
 
 const myCampaigns = campaigns || [];
-
 const approved = myCampaigns.filter(c => c.status === "approved").length;
 const pending = myCampaigns.filter(c => c.status === "pending").length;
 
@@ -301,32 +252,26 @@ document.getElementById("totalCampaigns").textContent = myCampaigns.length;
 document.getElementById("approvedCount").textContent = approved;
 document.getElementById("pendingCount").textContent = pending;
 
-const statsResult = await supabaseClient.rpc(
-"get_campaign_fundraising_stats"
-);
-
+const statsResult = await supabaseClient.rpc("get_campaign_fundraising_stats");
 let totalRaised = 0;
 
 if(!statsResult.error && statsResult.data){
 const campaignIds = myCampaigns.map(c => c.id);
-
 totalRaised = statsResult.data
 .filter(s => campaignIds.includes(s.campaign_id))
 .reduce((sum,s) => sum + Number(s.total_raised || 0),0);
 }
 
 document.getElementById("totalRaised").textContent = money(totalRaised);
-
 renderCampaigns(myCampaigns,statsResult.data || []);
-
 await loadDonations(myCampaigns);
+loadUpdateCampaigns(myCampaigns);
 
 loading.classList.add("hidden");
 dashboard.classList.remove("hidden");
 }
 
 function renderCampaigns(campaigns,stats){
-
 const list = document.getElementById("campaignList");
 list.innerHTML = "";
 
@@ -336,7 +281,6 @@ return;
 }
 
 campaigns.forEach(campaign => {
-
 const stat = stats.find(s => s.campaign_id === campaign.id);
 const raised = Number(stat?.total_raised || 0);
 const target = Number(campaign.target_amount || 0);
@@ -381,7 +325,6 @@ const actions = document.createElement("div");
 actions.className = "campaign-actions";
 
 if(campaign.status === "approved"){
-
 const details = document.createElement("a");
 details.className = "btn secondary";
 details.textContent = "View Details";
@@ -391,25 +334,19 @@ const donate = document.createElement("button");
 donate.className = "btn";
 donate.textContent = "Donate Now";
 donate.onclick = () => startDonation(campaign.id);
-
 actions.append(details,donate);
-
 }else{
-
 const notice = document.createElement("p");
 notice.textContent = "Donation becomes available after approval.";
 actions.appendChild(notice);
-
 }
 
 card.appendChild(actions);
 list.appendChild(card);
-
 });
 }
 
 async function startDonation(campaignId){
-
 const donorName = prompt("Enter your full name:");
 if(!donorName || !donorName.trim()) return;
 
@@ -417,44 +354,32 @@ const donorEmail = prompt("Enter your email address:");
 if(!donorEmail || !donorEmail.trim()) return;
 
 const amount = Number(prompt("Enter donation amount in Naira:"));
-
 if(!Number.isFinite(amount) || amount < 100){
 alert("Minimum donation is ₦100.");
 return;
 }
 
 try{
-
-const {data,error} = await supabaseClient.functions.invoke(
-"initialize-donation",
-{
+const {data,error} = await supabaseClient.functions.invoke("initialize-donation",{
 body:{
 campaign_id:campaignId,
 donor_name:donorName.trim(),
 donor_email:donorEmail.trim(),
 amount
 }
-}
-);
+});
 
 if(error) throw error;
-
 if(!data || !data.authorization_url){
 throw new Error("Unable to start payment. Please try again.");
 }
-
 window.location.href = data.authorization_url;
-
 }catch(error){
-
 alert("Donation failed: " + error.message);
-
 }
-
 }
 
 async function loadDonations(campaigns){
-
 const list = document.getElementById("donationList");
 list.innerHTML = "";
 
@@ -482,9 +407,7 @@ return;
 }
 
 donations.forEach(donation => {
-
 const campaign = campaigns.find(c => c.id === donation.campaign_id);
-
 const row = document.createElement("tr");
 
 const values = [
@@ -492,9 +415,7 @@ campaign?.title || "Fundraiser",
 donation.donor_name || "Anonymous",
 money(donation.amount),
 donation.status || "Pending",
-donation.created_at
-? new Date(donation.created_at).toLocaleDateString("en-NG")
-: "—"
+donation.created_at ? new Date(donation.created_at).toLocaleDateString("en-NG") : "—"
 ];
 
 values.forEach(value => {
@@ -502,11 +423,84 @@ const cell = document.createElement("td");
 cell.textContent = value;
 row.appendChild(cell);
 });
-
 list.appendChild(row);
-
 });
 }
+
+/* Load approved campaigns into the Campaign Updates selector */
+function loadUpdateCampaigns(campaigns){
+const select = document.getElementById("updateCampaign");
+const approvedCampaigns = campaigns.filter(campaign => campaign.status === "approved");
+
+select.innerHTML = "";
+
+if(approvedCampaigns.length === 0){
+select.innerHTML = '<option value="">No approved campaigns available</option>';
+return;
+}
+
+select.innerHTML = '<option value="">Choose a campaign</option>';
+
+approvedCampaigns.forEach(campaign => {
+const option = document.createElement("option");
+option.value = campaign.id;
+option.textContent = campaign.title;
+select.appendChild(option);
+});
+}
+
+/* Submit a new campaign update */
+document.getElementById("updateForm").addEventListener("submit",async event => {
+event.preventDefault();
+
+const button = document.getElementById("updateSubmit");
+const message = document.getElementById("updateMessage");
+
+const campaignId = document.getElementById("updateCampaign").value;
+const title = document.getElementById("updateTitle").value.trim();
+const content = document.getElementById("updateContent").value.trim();
+
+if(!campaignId || !title || !content){
+message.textContent = "Please complete all fields.";
+message.className = "update-message error";
+return;
+}
+
+button.disabled = true;
+button.textContent = "Posting...";
+message.textContent = "";
+message.className = "update-message";
+
+try{
+const {data:{user},error:userError} = await supabaseClient.auth.getUser();
+
+if(userError || !user){
+throw new Error("Please log in again before posting an update.");
+}
+
+const {error} = await supabaseClient
+.from("campaign_updates")
+.insert({
+campaign_id:campaignId,
+user_id:user.id,
+title:title,
+content:content
+});
+
+if(error) throw error;
+
+message.textContent = "Your campaign update was posted successfully!";
+message.className = "update-message success";
+document.getElementById("updateForm").reset();
+
+}catch(error){
+message.textContent = "Could not post update: " + error.message;
+message.className = "update-message error";
+}finally{
+button.disabled = false;
+button.textContent = "Post Update";
+}
+});
 
 supabaseClient.auth.onAuthStateChange(() => {
 loadDashboard();
