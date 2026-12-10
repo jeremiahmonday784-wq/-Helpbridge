@@ -159,6 +159,105 @@ footer p{font-size:13px;margin:5px}
   .layout{grid-template-columns:1fr}
   .container{margin:25px auto}
 }
+  /* Professional Donation Modal */
+.donation-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 30, 52, 0.7);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.donation-modal {
+  background: white;
+  width: 100%;
+  max-width: 440px;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.2);
+  animation: donationSlide .25s ease;
+}
+
+@keyframes donationSlide {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.donation-modal h2 {
+  color: var(--navy);
+  font-size: 25px;
+  margin-bottom: 5px;
+}
+
+.donation-subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+
+.donation-modal label {
+  display: block;
+  font-weight: bold;
+  font-size: 13px;
+  margin: 15px 0 6px;
+}
+
+.donation-modal input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dce5ed;
+  border-radius: 9px;
+  font-size: 15px;
+  outline: none;
+}
+
+.donation-modal input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(22,163,106,.1);
+}
+
+.amount-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.amount-options button {
+  background: var(--mint);
+  color: #08784a;
+  border: 1px solid #c8ead9;
+  padding: 10px 5px;
+  font-size: 13px;
+  margin: 0;
+}
+
+.amount-options button.selected {
+  background: var(--green);
+  color: white;
+}
+
+.donation-modal .close-donation {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  margin-top: 10px;
+}
+
+.secure-note {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 15px;
+}
+
+.donation-modal button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
 </style>
 </head>
 
