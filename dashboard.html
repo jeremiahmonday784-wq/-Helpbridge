@@ -187,6 +187,27 @@ Open Admin Dashboard
 <p id="dashboardMessage" class="message"></p>
 
 </div>
+  <section class="dashboard-section" id="campaignUpdates">
+  <h2>Campaign Updates</h2>
+  <p>Keep your supporters informed about your campaign's progress.</p>
+
+  <form id="updateForm">
+    <label for="updateCampaign">Select Campaign</label>
+    <select id="updateCampaign" required>
+      <option value="">Loading your campaigns...</option>
+    </select>
+
+    <label for="updateTitle">Update Title</label>
+    <input type="text" id="updateTitle" placeholder="e.g. Thank you for your support" required>
+
+    <label for="updateContent">Your Update</label>
+    <textarea id="updateContent" rows="5" placeholder="Share the latest news with your supporters..." required></textarea>
+
+    <button type="submit" id="updateSubmit">Post Update</button>
+  </form>
+
+  <div id="updateMessage"></div>
+</section>
 </main>
 
 <footer>
