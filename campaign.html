@@ -134,6 +134,10 @@ button,.button{
   text-decoration:none;
   margin-top:13px;
 }
+button:disabled{
+  opacity:.6;
+  cursor:not-allowed;
+}
 .secondary{
   background:white;
   color:var(--green);
@@ -197,6 +201,117 @@ button,.button{
   text-align:center;
   color:var(--muted);
 }
+
+/* Supporter Messages */
+.messages-section{
+  margin-top:35px;
+}
+.messages-heading{
+  color:var(--navy);
+  font-size:25px;
+  margin-bottom:5px;
+}
+.messages-intro{
+  color:var(--muted);
+  font-size:14px;
+  margin-bottom:20px;
+}
+.message-form-card{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:22px;
+  margin-bottom:25px;
+}
+.message-form-card h3{
+  color:var(--navy);
+  margin-bottom:5px;
+  font-size:19px;
+}
+.message-form-card p{
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:15px;
+}
+.message-form-card label{
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin:14px 0 6px;
+}
+.message-form-card input,
+.message-form-card textarea{
+  width:100%;
+  padding:13px;
+  border:1px solid #dce5ed;
+  border-radius:9px;
+  font-family:Arial,sans-serif;
+  font-size:14px;
+  outline:none;
+}
+.message-form-card textarea{
+  min-height:120px;
+  resize:vertical;
+}
+.message-form-card input:focus,
+.message-form-card textarea:focus{
+  border-color:var(--green);
+  box-shadow:0 0 0 3px rgba(22,163,106,.1);
+}
+.character-count{
+  text-align:right;
+  font-size:12px;
+  color:var(--muted);
+  margin-top:4px;
+}
+.message-status{
+  display:none;
+  padding:12px;
+  border-radius:9px;
+  font-size:13px;
+  margin-top:14px;
+}
+.message-status.success{
+  display:block;
+  background:var(--mint);
+  color:#08784a;
+}
+.message-status.error{
+  display:block;
+  background:#fff0f0;
+  color:#b42318;
+}
+.message-card{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:19px;
+  margin-top:14px;
+}
+.message-card h4{
+  color:var(--navy);
+  font-size:15px;
+  margin-bottom:3px;
+}
+.message-date{
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:10px;
+}
+.message-text{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.messages-empty{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:22px;
+  text-align:center;
+  color:var(--muted);
+}
+
+/* Footer */
 footer{
   background:#0c2948;
   color:#dbe7ef;
@@ -346,12 +461,82 @@ Loading campaign details...
   </div>
 </section>
 
+<!-- Supporter Messages -->
+<section id="supporterMessages" class="messages-section" style="display:none;">
+
+  <h2 class="messages-heading">Supporter Messages 💚</h2>
+
+  <p class="messages-intro">
+    Leave an encouraging message to show your support for this cause.
+  </p>
+
+  <div class="message-form-card">
+
+    <h3>Send Some Encouragement</h3>
+
+    <p>
+      Your kind words can make a difference to someone going through a difficult time.
+    </p>
+
+    <form id="messageForm">
+
+      <label for="supporterName">Your Name</label>
+
+      <input
+        type="text"
+        id="supporterName"
+        placeholder="Enter your name"
+        minlength="2"
+        maxlength="60"
+        required
+      >
+
+      <label for="supporterMessage">Your Message</label>
+
+      <textarea
+        id="supporterMessage"
+        placeholder="Write an encouraging message..."
+        minlength="2"
+        maxlength="1000"
+        required
+      ></textarea>
+
+      <div class="character-count">
+        <span id="messageCharacterCount">0</span>/1000 characters
+      </div>
+
+      <button type="submit" id="messageSubmit">
+        Send Supporter Message
+      </button>
+
+      <div id="messageStatus" class="message-status"></div>
+
+    </form>
+
+    <p style="margin-top:14px;margin-bottom:0;">
+      Messages are reviewed before appearing publicly.
+    </p>
+
+  </div>
+
+  <h3 style="color:var(--navy);margin-bottom:12px;">
+    Messages of Support
+  </h3>
+
+  <div id="messagesList">
+    <div class="messages-empty">Loading messages...</div>
+  </div>
+
+</section>
+
 </main>
 
+<!-- Donation Modal -->
 <div class="donation-overlay" id="donationOverlay">
   <div class="donation-modal">
 
     <h2>Make a Donation 💚</h2>
+
     <p class="donation-subtitle">
       Your kindness can make a real difference.
     </p>
@@ -359,6 +544,7 @@ Loading campaign details...
     <form id="donationForm">
 
       <label for="donorName">Full Name</label>
+
       <input
         type="text"
         id="donorName"
@@ -367,6 +553,7 @@ Loading campaign details...
       >
 
       <label for="donorEmail">Email Address</label>
+
       <input
         type="email"
         id="donorEmail"
@@ -383,6 +570,7 @@ Loading campaign details...
       </div>
 
       <label for="donationAmount">Other Amount (₦)</label>
+
       <input
         type="number"
         id="donationAmount"
@@ -433,6 +621,8 @@ function formatNaira(amount){
   return "₦" + Number(amount || 0).toLocaleString("en-NG");
 }
 
+
+/* Load Campaign */
 async function loadCampaign(){
 
   const content = document.getElementById("campaignContent");
@@ -452,6 +642,7 @@ async function loadCampaign(){
   if(error || !campaign){
     content.textContent = "This campaign could not be found or is no longer available.";
     document.getElementById("campaignUpdates").style.display = "none";
+    document.getElementById("supporterMessages").style.display = "none";
     return;
   }
 
@@ -566,12 +757,12 @@ async function loadCampaign(){
 
   document.title = campaign.title + " | HelpBridge";
 
-  // Load public updates after the campaign has loaded.
   await loadCampaignUpdates(campaign.id);
+  await loadSupporterMessages(campaign.id);
 }
 
 
-/* Load and Display Public Campaign Updates */
+/* Load Public Campaign Updates */
 async function loadCampaignUpdates(id){
 
   const section = document.getElementById("campaignUpdates");
@@ -588,6 +779,7 @@ async function loadCampaignUpdates(id){
 
   if(error){
     console.error("Campaign updates error:",error);
+
     list.innerHTML = `
       <div class="updates-empty">
         Campaign updates are temporarily unavailable.
@@ -651,6 +843,176 @@ async function loadCampaignUpdates(id){
 }
 
 
+/* Load Approved Supporter Messages */
+async function loadSupporterMessages(id){
+
+  const section = document.getElementById("supporterMessages");
+  const list = document.getElementById("messagesList");
+
+  section.style.display = "block";
+  list.innerHTML = '<div class="messages-empty">Loading messages...</div>';
+
+  const {data:messages,error} = await supabaseClient
+    .from("campaign_comments")
+    .select("id,supporter_name,message,created_at")
+    .eq("campaign_id",id)
+    .eq("status","approved")
+    .order("created_at",{ascending:false});
+
+  if(error){
+
+    console.error("Supporter messages error:",error);
+
+    list.innerHTML = `
+      <div class="messages-empty">
+        Messages are temporarily unavailable.
+      </div>
+    `;
+
+    return;
+  }
+
+  if(!messages || messages.length === 0){
+
+    list.innerHTML = `
+      <div class="messages-empty">
+        <strong>No messages yet.</strong>
+        <p>Be the first to leave a message of encouragement.</p>
+      </div>
+    `;
+
+    return;
+  }
+
+  list.innerHTML = "";
+
+  messages.forEach(message => {
+
+    const card = document.createElement("article");
+    card.className = "message-card";
+
+    const name = document.createElement("h4");
+    name.textContent = message.supporter_name;
+
+    const date = document.createElement("p");
+    date.className = "message-date";
+
+    const parsedDate = new Date(message.created_at);
+
+    date.textContent = !isNaN(parsedDate.getTime())
+      ? parsedDate.toLocaleDateString("en-NG",{
+          day:"numeric",
+          month:"long",
+          year:"numeric"
+        })
+      : "";
+
+    const text = document.createElement("p");
+    text.className = "message-text";
+    text.textContent = message.message;
+
+    card.append(name,date,text);
+
+    list.appendChild(card);
+  });
+}
+
+
+/* Submit Supporter Message */
+document.getElementById("supporterMessage").addEventListener("input",event => {
+
+  document.getElementById("messageCharacterCount").textContent =
+    event.target.value.length;
+
+});
+
+document.getElementById("messageForm").addEventListener("submit",async event => {
+
+  event.preventDefault();
+
+  const nameInput = document.getElementById("supporterName");
+  const messageInput = document.getElementById("supporterMessage");
+  const submitButton = document.getElementById("messageSubmit");
+  const status = document.getElementById("messageStatus");
+
+  const supporterName = nameInput.value.trim();
+  const message = messageInput.value.trim();
+
+  status.className = "message-status";
+  status.textContent = "";
+
+  if(!campaignId){
+    showMessageStatus("This campaign could not be identified.","error");
+    return;
+  }
+
+  if(supporterName.length < 2 || supporterName.length > 60){
+    showMessageStatus("Your name must contain between 2 and 60 characters.","error");
+    return;
+  }
+
+  if(message.length < 2 || message.length > 1000){
+    showMessageStatus("Your message must contain between 2 and 1,000 characters.","error");
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Sending Message...";
+
+  try{
+
+    const {error} = await supabaseClient
+      .from("campaign_comments")
+      .insert({
+        campaign_id:campaignId,
+        supporter_name:supporterName,
+        message:message,
+        status:"pending"
+      });
+
+    if(error){
+      throw error;
+    }
+
+    document.getElementById("messageForm").reset();
+
+    document.getElementById("messageCharacterCount").textContent = "0";
+
+    showMessageStatus(
+      "Thank you! Your message has been submitted and is awaiting admin approval.",
+      "success"
+    );
+
+  }catch(error){
+
+    console.error("Message submission error:",error);
+
+    showMessageStatus(
+      "We couldn't submit your message. Please try again.",
+      "error"
+    );
+
+  }finally{
+
+    submitButton.disabled = false;
+    submitButton.textContent = "Send Supporter Message";
+
+  }
+
+});
+
+
+function showMessageStatus(message,type){
+
+  const status = document.getElementById("messageStatus");
+
+  status.textContent = message;
+  status.className = "message-status " + type;
+
+}
+
+
+/* Donation Functions */
 let selectedCampaignId = null;
 
 function startDonation(campaignId) {
@@ -663,7 +1025,9 @@ function closeDonation() {
 }
 
 document.querySelectorAll("[data-amount]").forEach(button => {
+
   button.addEventListener("click", () => {
+
     document.getElementById("donationAmount").value = button.dataset.amount;
 
     document.querySelectorAll("[data-amount]").forEach(item => {
@@ -671,16 +1035,22 @@ document.querySelectorAll("[data-amount]").forEach(button => {
     });
 
     button.classList.add("selected");
+
   });
+
 });
 
 document.getElementById("donationAmount").addEventListener("input", () => {
+
   document.querySelectorAll("[data-amount]").forEach(button => {
     button.classList.remove("selected");
   });
+
 });
 
+
 document.getElementById("donationForm").addEventListener("submit", async event => {
+
   event.preventDefault();
 
   const donorName = document.getElementById("donorName").value.trim();
@@ -702,6 +1072,7 @@ document.getElementById("donationForm").addEventListener("submit", async event =
   submitButton.textContent = "Preparing Secure Payment...";
 
   try {
+
     const { data, error } = await supabaseClient.functions.invoke(
       "initialize-donation",
       {
@@ -715,6 +1086,7 @@ document.getElementById("donationForm").addEventListener("submit", async event =
     );
 
     if (error) {
+
       let details = error.message;
 
       try {
@@ -732,13 +1104,18 @@ document.getElementById("donationForm").addEventListener("submit", async event =
     window.location.href = data.authorization_url;
 
   } catch (error) {
+
     alert("Donation error: " + error.message);
 
     submitButton.disabled = false;
     submitButton.textContent = "Continue to Payment";
+
   }
+
 });
 
+
+/* Share Campaign */
 async function shareCampaign(){
 
   const shareData = {
@@ -748,19 +1125,26 @@ async function shareCampaign(){
   };
 
   if(navigator.share){
+
     try{
       await navigator.share(shareData);
     }catch(error){}
+
   }else{
+
     try{
       await navigator.clipboard.writeText(window.location.href);
       alert("Campaign link copied!");
     }catch(error){
       prompt("Copy this campaign link:",window.location.href);
     }
+
   }
+
 }
 
+
+/* Verify Paystack Donation */
 async function verifyDonationReturn(){
 
   const params = new URLSearchParams(window.location.search);
@@ -774,11 +1158,13 @@ async function verifyDonationReturn(){
   );
 
   if(error || !data?.success){
+
     alert(
       data?.message ||
       data?.error ||
       "We couldn't confirm your payment. Please contact HelpBridge support."
     );
+
     return;
   }
 
@@ -794,8 +1180,11 @@ async function verifyDonationReturn(){
   await loadCampaign();
 }
 
+
+/* Start Page */
 loadCampaign();
 verifyDonationReturn();
+
 </script>
 
 </body>
