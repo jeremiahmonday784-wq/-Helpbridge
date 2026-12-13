@@ -4,9 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10345b">
-
 <title>Admin Dashboard | HelpBridge</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -50,10 +48,7 @@ margin:35px auto;
 padding:0 18px;
 }
 
-h1{
-color:#10345b;
-margin-bottom:8px;
-}
+h1{color:#10345b;margin-bottom:8px}
 
 .subtitle{
 color:#718096;
@@ -76,15 +71,8 @@ color:#31516c;
 margin-bottom:15px;
 }
 
-.error{
-background:#fff0f0;
-color:#a32626;
-}
-
-.success{
-background:#e9f8f1;
-color:#08784a;
-}
+.error{background:#fff0f0;color:#a32626}
+.success{background:#e9f8f1;color:#08784a}
 
 button{
 border:0;
@@ -99,20 +87,9 @@ opacity:.5;
 cursor:not-allowed;
 }
 
-.primary{
-background:#15966c;
-color:white;
-}
-
-.reject{
-background:#fff0f0;
-color:#b42323;
-}
-
-.secondary{
-background:#eaf0f6;
-color:#10345b;
-}
+.primary{background:#15966c;color:white}
+.reject{background:#fff0f0;color:#b42323}
+.secondary{background:#eaf0f6;color:#10345b}
 
 .campaign{
 border:1px solid #e2e8f0;
@@ -129,10 +106,7 @@ border-radius:9px;
 margin:12px 0;
 }
 
-.campaign h3{
-color:#10345b;
-margin-bottom:5px;
-}
+.campaign h3{color:#10345b;margin-bottom:5px}
 
 .category{
 display:inline-block;
@@ -181,6 +155,42 @@ color:#10345b;
 margin-bottom:8px;
 }
 
+.verification{
+background:#f7fafc;
+border:1px solid #dce5ed;
+border-radius:10px;
+padding:15px;
+margin-top:18px;
+}
+
+.verification h4{
+color:#10345b;
+margin-bottom:10px;
+}
+
+.check-item{
+display:flex;
+align-items:flex-start;
+gap:10px;
+padding:8px 0;
+font-size:14px;
+color:#40566c;
+}
+
+.check-item input{
+width:18px;
+height:18px;
+margin-top:3px;
+accent-color:#15966c;
+flex-shrink:0;
+}
+
+.verification-status{
+font-size:13px;
+margin-top:10px;
+color:#718096;
+}
+
 input{
 padding:12px;
 width:100%;
@@ -227,14 +237,12 @@ Checking your admin access...
 
 <div id="dashboard" class="hidden">
 
-<!-- PENDING FUNDRAISERS -->
-
 <div class="panel">
 
 <h2>Pending Fundraisers</h2>
 
 <p class="subtitle">
-Review each submission before approving or rejecting it.
+Review each submission carefully before approving or rejecting it.
 </p>
 
 <button class="secondary" onclick="loadPendingCampaigns()">
@@ -246,8 +254,6 @@ Refresh Submissions
 </div>
 
 </div>
-
-<!-- SUPPORTER MESSAGES -->
 
 <div class="panel">
 
@@ -277,8 +283,6 @@ Sign Out
 </main>
 
 <script>
-
-// SUPABASE CONNECTION
 
 const SUPABASE_URL =
 "https://dqtfgbsftyjpiggscuvc.supabase.co";
@@ -319,22 +323,16 @@ showMessage("Checking your admin access...");
 const {data:{session},error} =
 await supabaseClient.auth.getSession();
 
-console.log("Logged-in user ID:",session?.user?.id);
-
 if(error){
 showMessage("Unable to check your login session.","error");
 return;
 }
 
 if(!session){
-
 showMessage("You must log in before accessing this page.","error");
 loginPanel.classList.remove("hidden");
 return;
-
 }
-
-// VERIFY ADMIN
 
 const {data:admin,error:adminError} = await supabaseClient
 .from("admin_users")
@@ -343,27 +341,14 @@ const {data:admin,error:adminError} = await supabaseClient
 .maybeSingle();
 
 if(adminError){
-
 console.error(adminError);
-
-showMessage(
-"Unable to verify administrator access. Check your admin_users permissions.",
-"error"
-);
-
+showMessage("Unable to verify administrator access.","error");
 return;
-
 }
 
 if(!admin){
-
-showMessage(
-"This account does not have administrator permission.",
-"error"
-);
-
+showMessage("This account does not have administrator permission.","error");
 return;
-
 }
 
 showMessage("Administrator access verified.","success");
@@ -372,6 +357,78 @@ dashboard.classList.remove("hidden");
 
 await loadPendingCampaigns();
 await loadPendingMessages();
+
+}
+
+// VERIFICATION CHECKLIST
+
+const verificationItems = [
+"Creator/account reviewed.",
+"Fundraising story appears genuine and consistent.",
+"Supporting evidence reviewed where applicable.",
+"Fundraising target is adequately explained.",
+"Cover photo is relevant to the fundraiser.",
+"Duplicate fundraiser check completed."
+];
+
+function createVerificationChecklist(campaign,approveButton){
+
+const box=document.createElement("div");
+box.className="verification";
+
+const heading=document.createElement("h4");
+heading.textContent="Fundraiser Verification Checklist";
+
+box.appendChild(heading);
+
+const description=document.createElement("p");
+description.textContent=
+"Complete every check before approving this fundraiser.";
+description.style.fontSize="13px";
+description.style.color="#718096";
+
+box.appendChild(description);
+
+const checks=[];
+
+verificationItems.forEach((item,index)=>{
+
+const label=document.createElement("label");
+label.className="check-item";
+
+const checkbox=document.createElement("input");
+checkbox.type="checkbox";
+checkbox.id="verify-"+campaign.id+"-"+index;
+
+const text=document.createElement("span");
+text.textContent=item;
+
+checkbox.addEventListener("change",()=>{
+
+const completed=checks.every(check=>check.checked);
+
+approveButton.disabled=!completed;
+
+status.textContent=completed
+?"All checks completed. You may approve this fundraiser."
+:"Complete all six checks before approval.";
+
+});
+
+checks.push(checkbox);
+
+label.append(checkbox,text);
+box.appendChild(label);
+
+});
+
+const status=document.createElement("p");
+status.className="verification-status";
+status.textContent="0 of 6 checks completed.";
+
+box.appendChild(status);
+
+return box;
 
 }
 
@@ -388,23 +445,16 @@ const {data:campaigns,error} = await supabaseClient
 .order("created_at",{ascending:false});
 
 if(error){
-
 console.error(error);
-
-campaignList.innerHTML =
+campaignList.innerHTML=
 "<p>Unable to load submissions. Please refresh.</p>";
-
 return;
-
 }
 
 if(!campaigns || campaigns.length===0){
-
-campaignList.innerHTML =
+campaignList.innerHTML=
 "<div class='notice'>There are currently no fundraisers awaiting approval.</div>";
-
 return;
-
 }
 
 campaignList.innerHTML="";
@@ -424,11 +474,24 @@ category.textContent=campaign.category||"Uncategorized";
 const target=document.createElement("p");
 target.textContent="Fundraising Target: "+money(campaign.target_amount);
 
+const owner=document.createElement("p");
+owner.textContent="Creator account ID: "+(campaign.user_id||"Unavailable");
+owner.style.fontSize="12px";
+owner.style.color="#718096";
+
+const date=document.createElement("p");
+date.textContent="Submitted: "+
+(campaign.created_at
+?new Date(campaign.created_at).toLocaleString("en-NG")
+:"Unknown");
+date.style.fontSize="12px";
+date.style.color="#718096";
+
 const story=document.createElement("p");
 story.className="story";
 story.textContent=campaign.story||"No story provided.";
 
-card.append(title,category,target);
+card.append(title,category,target,owner,date);
 
 if(campaign.image_url){
 
@@ -437,6 +500,13 @@ image.src=campaign.image_url;
 image.alt="Fundraiser image";
 image.loading="lazy";
 card.appendChild(image);
+
+}else{
+
+const missingImage=document.createElement("p");
+missingImage.className="notice error";
+missingImage.textContent="No campaign image provided.";
+card.appendChild(missingImage);
 
 }
 
@@ -448,15 +518,28 @@ actions.className="actions";
 const approve=document.createElement("button");
 approve.className="primary";
 approve.textContent="Approve";
-approve.onclick=()=>updateCampaignStatus(campaign.id,"approved");
+approve.disabled=true;
+
+approve.onclick=()=>{
+updateCampaignStatus(campaign.id,"approved");
+};
 
 const reject=document.createElement("button");
 reject.className="reject";
 reject.textContent="Reject";
-reject.onclick=()=>updateCampaignStatus(campaign.id,"rejected");
+
+reject.onclick=()=>{
+updateCampaignStatus(campaign.id,"rejected");
+};
 
 actions.append(approve,reject);
-card.appendChild(actions);
+
+const checklist=createVerificationChecklist(
+campaign,
+approve
+);
+
+card.append(checklist,actions);
 
 campaignList.appendChild(card);
 
@@ -477,16 +560,13 @@ return;
 const {error}=await supabaseClient
 .from("campaigns")
 .update({status:status})
-.eq("id",id);
+.eq("id",id)
+.eq("status","pending");
 
 if(error){
-
 console.error(error);
-
 alert("Action failed: "+error.message);
-
 return;
-
 }
 
 showMessage(
@@ -511,25 +591,18 @@ const {data:comments,error} = await supabaseClient
 .order("created_at",{ascending:false});
 
 if(error){
-
 console.error(error);
-
-commentList.innerHTML =
+commentList.innerHTML=
 "<div class='notice error'>Unable to load supporter messages: "+
 escapeHTML(error.message)+
 "</div>";
-
 return;
-
 }
 
 if(!comments || comments.length===0){
-
-commentList.innerHTML =
+commentList.innerHTML=
 "<div class='notice'>There are currently no messages awaiting approval.</div>";
-
 return;
-
 }
 
 commentList.innerHTML="";
@@ -544,12 +617,11 @@ campaignTitle.textContent=
 comment.campaigns?.title||"Campaign";
 
 const supporter=document.createElement("p");
-supporter.innerHTML="<strong>Supporter:</strong> "+
-escapeHTML(comment.supporter_name);
+supporter.textContent="Supporter: "+(comment.supporter_name||"Anonymous");
 
 const text=document.createElement("div");
 text.className="message-text";
-text.textContent=comment.message;
+text.textContent=comment.message||"";
 
 const date=document.createElement("p");
 date.className="message-date";
@@ -572,13 +644,7 @@ reject.onclick=()=>updateCommentStatus(comment.id,"rejected");
 
 actions.append(approve,reject);
 
-card.append(
-campaignTitle,
-supporter,
-text,
-date,
-actions
-);
+card.append(campaignTitle,supporter,text,date,actions);
 
 commentList.appendChild(card);
 
@@ -613,13 +679,9 @@ const {error}=await supabaseClient
 .eq("status","pending");
 
 if(error){
-
 console.error(error);
-
 alert("Message action failed: "+error.message);
-
 return;
-
 }
 
 showMessage(
@@ -648,7 +710,7 @@ window.location.href="account.html";
 
 // HANDLE LOGIN CHANGES
 
-supabaseClient.auth.onAuthStateChange((event,session)=>{
+supabaseClient.auth.onAuthStateChange((event)=>{
 
 if(event==="SIGNED_OUT"){
 window.location.href="account.html";
