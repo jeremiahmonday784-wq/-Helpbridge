@@ -92,6 +92,12 @@ input:focus,select:focus,textarea:focus{
  outline:none;
  border-color:var(--green);
 }
+small{
+ display:block;
+ color:var(--muted);
+ font-size:12px;
+ margin-top:5px;
+}
 .button{
  display:block;
  width:100%;
@@ -110,6 +116,7 @@ input:focus,select:focus,textarea:focus{
  margin-top:16px;
  text-align:center;
  font-size:14px;
+ overflow-wrap:anywhere;
 }
 .notice{
  background:#edf7f2;
@@ -175,10 +182,12 @@ footer{
    <input
     id="campaignTitle"
     type="text"
+    minlength="10"
     maxlength="100"
     placeholder="Give your fundraiser a clear title"
     required
    >
+   <small>Enter between 10 and 100 characters.</small>
 
    <label for="campaignCategory">Category</label>
    <select id="campaignCategory" required>
@@ -195,26 +204,31 @@ footer{
    <input
     id="campaignTarget"
     type="number"
-    min="1"
+    min="1000"
     step="0.01"
     placeholder="Enter your fundraising target"
     required
    >
+   <small>Minimum fundraising target: ₦1,000.</small>
 
    <label for="campaignImage">Campaign Cover Photo</label>
    <input
     id="campaignImage"
     type="file"
     accept="image/jpeg,image/png,image/webp"
+    required
    >
-   <small>JPEG, PNG or WEBP. Maximum file size: 5 MB.</small>
+   <small>Required. JPEG, PNG or WEBP. Maximum file size: 5 MB.</small>
 
    <label for="campaignStory">Your Story</label>
    <textarea
     id="campaignStory"
+    minlength="50"
+    maxlength="5000"
     placeholder="Explain why you are raising funds and how the money will help."
     required
    ></textarea>
+   <small>Write between 50 and 5,000 characters.</small>
 
    <button class="button" id="submitButton" type="submit">
     Submit Fundraiser
@@ -249,7 +263,10 @@ const loginPrompt = document.getElementById("loginPrompt");
 const message = document.getElementById("campaignMessage");
 const submitButton = document.getElementById("submitButton");
 
+let isSubmitting = false;
+
 async function checkLogin(){
+
  const {data,error} = await supabaseClient.auth.getSession();
 
  if(error){
@@ -266,6 +283,9 @@ async function checkLogin(){
 form.addEventListener("submit",async function(event){
 
  event.preventDefault();
+
+ if(isSubmitting) return;
+
  message.textContent = "";
 
  const {data:sessionData,error:sessionError} =
@@ -284,54 +304,81 @@ form.addEventListener("submit",async function(event){
  const story = document.getElementById("campaignStory").value.trim();
  const imageFile = document.getElementById("campaignImage").files[0];
 
- if(!title || !category || !story || !target || target <= 0){
-  message.textContent = "Please complete all fields with a valid target.";
+ if(title.length < 10 || title.length > 100){
+  message.textContent = "Your title must contain between 10 and 100 characters.";
   return;
  }
 
- if(imageFile && imageFile.size > 5 * 1024 * 1024){
-  message.textContent = "Image must be smaller than 5 MB.";
+ if(!category){
+  message.textContent = "Please select a campaign category.";
   return;
  }
 
- if(imageFile && !["image/jpeg","image/png","image/webp"].includes(imageFile.type)){
+ if(!Number.isFinite(target) || target < 1000){
+  message.textContent = "Your fundraising target must be at least ₦1,000.";
+  return;
+ }
+
+ if(story.length < 50 || story.length > 5000){
+  message.textContent = "Your story must contain between 50 and 5,000 characters.";
+  return;
+ }
+
+ if(!imageFile){
+  message.textContent = "Please upload a campaign cover photo.";
+  return;
+ }
+
+ if(imageFile.size > 5 * 1024 * 1024){
+  message.textContent = "Image must not exceed 5 MB.";
+  return;
+ }
+
+ if(!["image/jpeg","image/png","image/webp"].includes(imageFile.type)){
   message.textContent = "Please choose a JPEG, PNG or WEBP image.";
   return;
  }
 
+ isSubmitting = true;
  submitButton.disabled = true;
  submitButton.textContent = "Submitting...";
  message.textContent = "Submitting your fundraiser...";
 
+ let uploadedFilePath = null;
+
  try{
 
-  let imageUrl = null;
+  const extensionMap = {
+   "image/jpeg":"jpg",
+   "image/png":"png",
+   "image/webp":"webp"
+  };
 
-  if(imageFile){
+  const extension = extensionMap[imageFile.type];
 
-   const extension = imageFile.name.split(".").pop().toLowerCase();
+  uploadedFilePath =
+   user.id + "/" + crypto.randomUUID() + "." + extension;
 
-   const filePath = user.id + "/" + crypto.randomUUID() + "." + extension;
+  const {error:uploadError} = await supabaseClient
+   .storage
+   .from("campaign-images")
+   .upload(uploadedFilePath,imageFile,{
+    contentType:imageFile.type,
+    upsert:false
+   });
 
-   const {error:uploadError} = await supabaseClient
-    .storage
-    .from("campaign-images")
-    .upload(filePath,imageFile);
-
-   if(uploadError){
-    message.textContent = "Image upload failed: " + uploadError.message;
-    return;
-   }
-
-   const {data:imageData} = supabaseClient
-    .storage
-    .from("campaign-images")
-    .getPublicUrl(filePath);
-
-   imageUrl = imageData.publicUrl;
+  if(uploadError){
+   throw new Error("Image upload failed: " + uploadError.message);
   }
 
-  const {error} = await supabaseClient
+  const {data:imageData} = supabaseClient
+   .storage
+   .from("campaign-images")
+   .getPublicUrl(uploadedFilePath);
+
+  const imageUrl = imageData.publicUrl;
+
+  const {error:insertError} = await supabaseClient
    .from("campaigns")
    .insert({
     user_id:user.id,
@@ -342,21 +389,37 @@ form.addEventListener("submit",async function(event){
     image_url:imageUrl
    });
 
-  if(error){
-   message.textContent = "Submission failed: " + error.message;
-   return;
+  if(insertError){
+   throw new Error("Submission failed: " + insertError.message);
   }
 
-  message.textContent = "Your fundraiser has been submitted for approval!";
+  uploadedFilePath = null;
+
+  message.textContent =
+   "Your fundraiser has been submitted for approval!";
 
   form.reset();
 
  }catch(error){
 
-  message.textContent = "Something went wrong: " + error.message;
+  if(uploadedFilePath){
+
+   const {error:cleanupError} = await supabaseClient
+    .storage
+    .from("campaign-images")
+    .remove([uploadedFilePath]);
+
+   if(cleanupError){
+    console.error("Image cleanup failed:",cleanupError.message);
+   }
+  }
+
+  message.textContent =
+   error.message || "Something went wrong. Please try again.";
 
  }finally{
 
+  isSubmitting = false;
   submitButton.disabled = false;
   submitButton.textContent = "Submit Fundraiser";
 
