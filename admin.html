@@ -94,6 +94,11 @@ font-weight:bold;
 cursor:pointer;
 }
 
+button:disabled{
+opacity:.5;
+cursor:not-allowed;
+}
+
 .primary{
 background:#15966c;
 color:white;
@@ -156,6 +161,26 @@ margin-top:15px;
 
 .hidden{display:none}
 
+.message-text{
+background:#f3f6fa;
+border-radius:8px;
+padding:13px;
+margin:12px 0;
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+}
+
+.message-date{
+font-size:12px;
+color:#718096;
+margin-top:8px;
+}
+
+.section-heading{
+color:#10345b;
+margin-bottom:8px;
+}
+
 input{
 padding:12px;
 width:100%;
@@ -184,7 +209,7 @@ main{margin-top:25px}
 <h1>Admin Dashboard</h1>
 
 <p class="subtitle">
-Review and manage fundraiser submissions.
+Review and manage fundraiser submissions and supporter messages.
 </p>
 
 <div id="message" class="notice">
@@ -202,8 +227,12 @@ Checking your admin access...
 
 <div id="dashboard" class="hidden">
 
+<!-- PENDING FUNDRAISERS -->
+
 <div class="panel">
+
 <h2>Pending Fundraisers</h2>
+
 <p class="subtitle">
 Review each submission before approving or rejecting it.
 </p>
@@ -215,6 +244,28 @@ Refresh Submissions
 <div id="campaignList">
 <p>Loading submissions...</p>
 </div>
+
+</div>
+
+<!-- SUPPORTER MESSAGES -->
+
+<div class="panel">
+
+<h2 class="section-heading">Pending Supporter Messages</h2>
+
+<p class="subtitle">
+Review encouraging messages submitted by supporters.
+Approve messages to display them publicly or reject messages you don't want published.
+</p>
+
+<button class="secondary" onclick="loadPendingMessages()">
+Refresh Messages
+</button>
+
+<div id="commentList">
+<p>Loading supporter messages...</p>
+</div>
+
 </div>
 
 <button class="secondary" onclick="signOut()">
@@ -244,6 +295,7 @@ const message = document.getElementById("message");
 const loginPanel = document.getElementById("loginPanel");
 const dashboard = document.getElementById("dashboard");
 const campaignList = document.getElementById("campaignList");
+const commentList = document.getElementById("commentList");
 
 function showMessage(text,type="notice"){
 message.textContent=text;
@@ -266,7 +318,9 @@ showMessage("Checking your admin access...");
 
 const {data:{session},error} =
 await supabaseClient.auth.getSession();
-console.log("Logged-in user ID:", session?.user?.id);
+
+console.log("Logged-in user ID:",session?.user?.id);
+
 if(error){
 showMessage("Unable to check your login session.","error");
 return;
@@ -280,7 +334,7 @@ return;
 
 }
 
-// Check whether this account is registered as an admin.
+// VERIFY ADMIN
 
 const {data:admin,error:adminError} = await supabaseClient
 .from("admin_users")
@@ -317,6 +371,7 @@ showMessage("Administrator access verified.","success");
 dashboard.classList.remove("hidden");
 
 await loadPendingCampaigns();
+await loadPendingMessages();
 
 }
 
@@ -409,7 +464,7 @@ campaignList.appendChild(card);
 
 }
 
-// APPROVE OR REJECT
+// APPROVE OR REJECT FUNDRAISER
 
 async function updateCampaignStatus(id,status){
 
@@ -440,6 +495,139 @@ showMessage(
 );
 
 await loadPendingCampaigns();
+
+}
+
+// LOAD PENDING SUPPORTER MESSAGES
+
+async function loadPendingMessages(){
+
+commentList.innerHTML="<p>Loading supporter messages...</p>";
+
+const {data:comments,error} = await supabaseClient
+.from("campaign_comments")
+.select("id,campaign_id,supporter_name,message,created_at,campaigns(title)")
+.eq("status","pending")
+.order("created_at",{ascending:false});
+
+if(error){
+
+console.error(error);
+
+commentList.innerHTML =
+"<div class='notice error'>Unable to load supporter messages: "+
+escapeHTML(error.message)+
+"</div>";
+
+return;
+
+}
+
+if(!comments || comments.length===0){
+
+commentList.innerHTML =
+"<div class='notice'>There are currently no messages awaiting approval.</div>";
+
+return;
+
+}
+
+commentList.innerHTML="";
+
+comments.forEach(comment=>{
+
+const card=document.createElement("div");
+card.className="campaign";
+
+const campaignTitle=document.createElement("h3");
+campaignTitle.textContent=
+comment.campaigns?.title||"Campaign";
+
+const supporter=document.createElement("p");
+supporter.innerHTML="<strong>Supporter:</strong> "+
+escapeHTML(comment.supporter_name);
+
+const text=document.createElement("div");
+text.className="message-text";
+text.textContent=comment.message;
+
+const date=document.createElement("p");
+date.className="message-date";
+date.textContent=
+"Submitted: "+
+new Date(comment.created_at).toLocaleString("en-NG");
+
+const actions=document.createElement("div");
+actions.className="actions";
+
+const approve=document.createElement("button");
+approve.className="primary";
+approve.textContent="Approve";
+approve.onclick=()=>updateCommentStatus(comment.id,"approved");
+
+const reject=document.createElement("button");
+reject.className="reject";
+reject.textContent="Reject";
+reject.onclick=()=>updateCommentStatus(comment.id,"rejected");
+
+actions.append(approve,reject);
+
+card.append(
+campaignTitle,
+supporter,
+text,
+date,
+actions
+);
+
+commentList.appendChild(card);
+
+});
+
+}
+
+// SAFE TEXT HELPER
+
+function escapeHTML(value){
+
+const div=document.createElement("div");
+div.textContent=String(value??"");
+return div.innerHTML;
+
+}
+
+// APPROVE OR REJECT SUPPORTER MESSAGE
+
+async function updateCommentStatus(id,status){
+
+const action=status==="approved"?"approve":"reject";
+
+if(!confirm("Are you sure you want to "+action+" this supporter message?")){
+return;
+}
+
+const {error}=await supabaseClient
+.from("campaign_comments")
+.update({status:status})
+.eq("id",id)
+.eq("status","pending");
+
+if(error){
+
+console.error(error);
+
+alert("Message action failed: "+error.message);
+
+return;
+
+}
+
+showMessage(
+"Supporter message "+status+" successfully.",
+"success"
+);
+
+await loadPendingMessages();
 
 }
 
