@@ -3,23 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10345b">
+<meta name="theme-color" content="#102d4d">
 
-<title>HelpBridge | Together, We Make Hope Possible</title>
+<title>Crowdfundia | Together, We Make Hope Possible</title>
+
+<meta name="description" content="Discover meaningful fundraisers, support people in need and start your own fundraiser with Crowdfundia. Together, we make hope possible.">
+
+<meta name="keywords" content="Crowdfunding, fundraising, donations, charity, medical fundraising, education support">
+
+<meta property="og:title" content="Crowdfundia | Together, We Make Hope Possible">
+<meta property="og:description" content="Every act of kindness can change a life. Discover campaigns and make a difference.">
+<meta property="og:type" content="website">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root{
---navy:#10345b;
---blue:#174b78;
+--navy:#102d4d;
+--blue:#1c5682;
 --green:#15966c;
 --mint:#e9f8f1;
 --ink:#172b42;
 --muted:#718096;
---paper:#f5f8fb;
+--paper:#f7f9fc;
 --white:#fff;
---line:#e5ebf1;
+--line:#e8edf3;
+--shadow:0 12px 35px rgba(16,45,77,.07);
 }
 
 *{
@@ -28,198 +41,317 @@ margin:0;
 padding:0;
 }
 
+html{
+scroll-behavior:smooth;
+}
+
 body{
-font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-background:var(--paper);
+font-family:"DM Sans",sans-serif;
+background:var(--white);
 color:var(--ink);
 line-height:1.6;
 }
 
+a{
+text-decoration:none;
+}
+
+button{
+font-family:inherit;
+}
+
+.container{
+width:min(1160px,92%);
+margin:auto;
+}
+
+/* HEADER */
+
 header{
 background:white;
-padding:17px 6%;
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:15px;
 border-bottom:1px solid var(--line);
 position:sticky;
 top:0;
-z-index:10;
+z-index:100;
+}
+
+.navbar{
+min-height:78px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:20px;
 }
 
 .logo{
-font-size:26px;
-font-weight:900;
-letter-spacing:-1px;
+font-family:"Manrope",sans-serif;
+font-size:25px;
+font-weight:800;
+letter-spacing:-1.3px;
 color:var(--navy);
-text-decoration:none;
+white-space:nowrap;
 }
 
 .logo span{
 color:var(--green);
 }
 
-nav{
+.nav-links{
 display:flex;
-gap:20px;
-flex-wrap:wrap;
+align-items:center;
+gap:25px;
 }
 
-nav a{
-text-decoration:none;
-color:#53657a;
+.nav-links a{
 font-size:14px;
 font-weight:700;
+color:#586b7e;
+transition:.2s;
 }
 
-nav a:hover{
+.nav-links a:hover{
 color:var(--green);
 }
 
-.hero{
-background:linear-gradient(120deg,#092746,#155d69);
-color:white;
-padding:100px 22px;
-text-align:center;
-}
-
-.hero-inner{
-max-width:850px;
-margin:auto;
-}
-
-.eyebrow{
-display:inline-block;
-padding:7px 15px;
-border:1px solid rgba(255,255,255,.3);
-border-radius:30px;
-color:#c9f4df;
-font-size:12px;
-font-weight:800;
-letter-spacing:1px;
-text-transform:uppercase;
-}
-
-.hero h1{
-font-size:clamp(38px,6vw,65px);
-line-height:1.1;
-letter-spacing:-2px;
-margin:22px 0;
-}
-
-.hero p{
-max-width:650px;
-margin:0 auto 28px;
-font-size:17px;
-color:#e1edf4;
+.nav-actions{
+display:flex;
+align-items:center;
+gap:10px;
 }
 
 .button{
-display:inline-block;
-padding:13px 22px;
-border:0;
+display:inline-flex;
+align-items:center;
+justify-content:center;
+gap:8px;
+padding:13px 21px;
 border-radius:9px;
 background:var(--green);
 color:white;
-text-decoration:none;
 font-size:14px;
 font-weight:800;
+border:1px solid var(--green);
 cursor:pointer;
-margin:5px;
+transition:.2s;
 }
 
-.button.secondary{
+.button:hover{
+background:#107c59;
+transform:translateY(-2px);
+}
+
+.button.light{
 background:white;
 color:var(--navy);
+border-color:white;
+}
+
+.button.light:hover{
+background:#edf5f8;
 }
 
 .button.outline{
 background:white;
 color:var(--green);
-border:1px solid #b9e6d1;
+border-color:#cce9dc;
 }
+
+.menu-toggle{
+display:none;
+background:white;
+border:1px solid var(--line);
+border-radius:8px;
+padding:9px 12px;
+font-size:21px;
+cursor:pointer;
+}
+
+/* HERO */
+
+.hero{
+background:
+radial-gradient(circle at 85% 20%,rgba(38,174,129,.25),transparent 30%),
+linear-gradient(120deg,#0c2948,#154d65);
+color:white;
+padding:105px 0 100px;
+overflow:hidden;
+}
+
+.hero-content{
+max-width:760px;
+}
+
+.eyebrow{
+display:inline-block;
+background:rgba(255,255,255,.1);
+border:1px solid rgba(255,255,255,.2);
+border-radius:40px;
+padding:8px 15px;
+font-size:12px;
+font-weight:800;
+letter-spacing:1px;
+text-transform:uppercase;
+color:#bdf2d9;
+}
+
+.hero h1{
+font-family:"Manrope",sans-serif;
+font-size:clamp(40px,6vw,68px);
+line-height:1.12;
+letter-spacing:-2.5px;
+margin:25px 0 20px;
+}
+
+.hero h1 span{
+color:#65dbab;
+}
+
+.hero p{
+max-width:610px;
+color:#dce9f0;
+font-size:17px;
+margin-bottom:30px;
+}
+
+.hero-actions{
+display:flex;
+flex-wrap:wrap;
+gap:12px;
+}
+
+.hero-note{
+margin-top:30px;
+font-size:13px;
+color:#d1e1e8;
+}
+
+/* TRUST STRIP */
+
+.trust-strip{
+border-bottom:1px solid var(--line);
+background:white;
+}
+
+.trust-inner{
+display:flex;
+justify-content:center;
+align-items:center;
+gap:35px;
+flex-wrap:wrap;
+padding:22px 0;
+}
+
+.trust-item{
+font-size:13px;
+font-weight:700;
+color:#52667b;
+}
+
+/* GENERAL SECTIONS */
 
 .section{
-max-width:1180px;
-margin:auto;
-padding:70px 22px;
+padding:85px 0;
 }
 
-.heading{
+.section.soft{
+background:var(--paper);
+}
+
+.section-heading{
+max-width:650px;
+margin:0 auto 42px;
 text-align:center;
-margin-bottom:35px;
 }
 
-.heading small{
+.section-heading small{
 color:var(--green);
-font-weight:900;
+font-weight:800;
+font-size:12px;
 letter-spacing:1.5px;
 text-transform:uppercase;
 }
 
-.heading h2{
+.section-heading h2{
+font-family:"Manrope",sans-serif;
+font-size:clamp(28px,4vw,40px);
 color:var(--navy);
-font-size:clamp(27px,4vw,38px);
-margin:8px 0;
+line-height:1.2;
+margin:10px 0 13px;
+letter-spacing:-1px;
 }
 
-.heading p{
+.section-heading p{
 color:var(--muted);
-max-width:620px;
-margin:auto;
+font-size:15px;
 }
+
+/* CATEGORIES */
 
 .categories{
 display:grid;
-grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+grid-template-columns:repeat(6,1fr);
 gap:17px;
 }
 
 .category{
 background:white;
 border:1px solid var(--line);
-border-radius:14px;
-padding:23px 12px;
+border-radius:15px;
+padding:25px 10px;
 text-align:center;
-font-weight:800;
-box-shadow:0 5px 20px rgba(16,52,91,.04);
+transition:.25s;
+color:var(--navy);
 }
 
-.category span{
+.category:hover{
+transform:translateY(-5px);
+box-shadow:var(--shadow);
+border-color:#b8e5d1;
+}
+
+.category .icon{
 display:block;
 font-size:32px;
-margin-bottom:8px;
+margin-bottom:10px;
 }
 
-.soft{
-background:#edf5f8;
+.category strong{
+font-size:13px;
 }
 
-.campaigns{
+/* CAMPAIGNS */
+
+.campaign-grid{
 display:grid;
-grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-gap:22px;
+grid-template-columns:repeat(3,1fr);
+gap:23px;
 }
 
 .card{
 background:white;
 border:1px solid var(--line);
-border-radius:15px;
+border-radius:16px;
 overflow:hidden;
-box-shadow:0 6px 24px rgba(16,52,91,.06);
+box-shadow:0 5px 20px rgba(16,45,77,.04);
 display:flex;
 flex-direction:column;
+transition:.25s;
 }
 
-.card img{
+.card:hover{
+transform:translateY(-5px);
+box-shadow:var(--shadow);
+}
+
+.card-image{
 width:100%;
-height:190px;
+height:210px;
 object-fit:cover;
+background:#edf3f7;
 }
 
 .card-content{
-padding:19px;
+padding:20px;
 display:flex;
 flex-direction:column;
 flex:1;
@@ -230,127 +362,492 @@ display:inline-block;
 align-self:flex-start;
 background:var(--mint);
 color:#08784a;
-padding:5px 10px;
+padding:5px 11px;
 border-radius:30px;
 font-size:11px;
-font-weight:900;
-margin-bottom:9px;
+font-weight:800;
+margin-bottom:11px;
 }
 
 .card h3{
-color:var(--navy);
+font-family:"Manrope",sans-serif;
 font-size:18px;
 line-height:1.4;
-margin-bottom:8px;
+color:var(--navy);
+margin-bottom:9px;
 }
 
-.card p{
+.card-description{
 font-size:13px;
 color:var(--muted);
-margin:5px 0;
+margin-bottom:12px;
+}
+
+.fundraising-info{
+display:flex;
+justify-content:space-between;
+gap:10px;
+font-size:12px;
+margin:10px 0 6px;
+}
+
+.fundraising-info strong{
+color:var(--navy);
 }
 
 .card progress{
 width:100%;
-height:10px;
-margin:10px 0;
+height:9px;
 accent-color:var(--green);
+}
+
+.funded{
+font-size:12px;
+color:var(--green);
+font-weight:800;
+margin-top:5px;
 }
 
 .card-actions{
 margin-top:auto;
-padding-top:12px;
+padding-top:17px;
+}
+
+.card-actions .button{
+width:100%;
 }
 
 .empty{
 text-align:center;
+padding:35px;
 color:var(--muted);
-padding:30px;
 grid-column:1/-1;
 }
 
-.about-box{
-background:white;
-padding:35px;
-border-radius:16px;
-border:1px solid var(--line);
+.loading{
 text-align:center;
-max-width:850px;
-margin:auto;
+padding:35px;
+color:var(--muted);
+grid-column:1/-1;
 }
 
-.about-box h2{
+/* ABOUT */
+
+.about-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:50px;
+align-items:center;
+}
+
+.about-text small{
+color:var(--green);
+font-weight:800;
+letter-spacing:1px;
+text-transform:uppercase;
+}
+
+.about-text h2{
+font-family:"Manrope",sans-serif;
+font-size:clamp(29px,4vw,42px);
+line-height:1.2;
 color:var(--navy);
+margin:12px 0 18px;
+}
+
+.about-text p{
+color:var(--muted);
+margin-bottom:15px;
+font-size:15px;
+}
+
+.about-points{
+display:grid;
+gap:12px;
+margin:22px 0;
+}
+
+.about-point{
+display:flex;
+gap:12px;
+align-items:center;
+font-weight:700;
+font-size:14px;
+}
+
+.check{
+width:25px;
+height:25px;
+border-radius:50%;
+background:var(--mint);
+color:var(--green);
+display:grid;
+place-items:center;
+flex-shrink:0;
+}
+
+.about-visual{
+background:linear-gradient(135deg,#e4f7ed,#e8f1fa);
+border-radius:22px;
+padding:40px;
+min-height:320px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+}
+
+.about-visual .big-icon{
+font-size:85px;
+margin-bottom:15px;
+}
+
+.about-visual h3{
+font-family:"Manrope",sans-serif;
+font-size:24px;
+color:var(--navy);
+}
+
+.about-visual p{
+color:var(--muted);
+max-width:330px;
+margin-top:8px;
+}
+
+/* HOW IT WORKS */
+
+.steps{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:25px;
+}
+
+.step{
+background:white;
+padding:30px 25px;
+border:1px solid var(--line);
+border-radius:16px;
+}
+
+.step-number{
+width:43px;
+height:43px;
+border-radius:12px;
+background:var(--mint);
+color:var(--green);
+display:grid;
+place-items:center;
+font-weight:900;
+font-size:18px;
+margin-bottom:17px;
+}
+
+.step h3{
+font-family:"Manrope",sans-serif;
+color:var(--navy);
+margin-bottom:9px;
+font-size:18px;
+}
+
+.step p{
+color:var(--muted);
+font-size:14px;
+}
+
+/* SAFETY */
+
+.safety-box{
+background:#102d4d;
+border-radius:20px;
+padding:48px;
+color:white;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:30px;
+}
+
+.safety-box h2{
+font-family:"Manrope",sans-serif;
+font-size:clamp(26px,4vw,36px);
+line-height:1.2;
 margin-bottom:12px;
 }
 
-.about-box p{
-color:var(--muted);
+.safety-box p{
+color:#d4e3ec;
+max-width:600px;
+font-size:14px;
 }
 
+.safety-icon{
+font-size:75px;
+flex-shrink:0;
+}
+
+/* FAQ */
+
+.faq-list{
+max-width:800px;
+margin:auto;
+display:grid;
+gap:12px;
+}
+
+.faq-item{
+border:1px solid var(--line);
+border-radius:12px;
+background:white;
+overflow:hidden;
+}
+
+.faq-question{
+width:100%;
+background:white;
+border:0;
+padding:19px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+text-align:left;
+font-size:15px;
+font-weight:800;
+color:var(--navy);
+cursor:pointer;
+}
+
+.faq-answer{
+display:none;
+padding:0 19px 19px;
+color:var(--muted);
+font-size:14px;
+}
+
+.faq-item.active .faq-answer{
+display:block;
+}
+
+.faq-item.active .faq-question span{
+transform:rotate(45deg);
+}
+
+/* CTA */
+
 .cta{
-background:linear-gradient(120deg,#10345b,#176b75);
+background:linear-gradient(120deg,#11664f,#103e61);
 color:white;
 text-align:center;
-padding:65px 22px;
+padding:75px 20px;
 }
 
 .cta h2{
-font-size:32px;
-margin-bottom:12px;
+font-family:"Manrope",sans-serif;
+font-size:clamp(29px,4vw,42px);
+margin-bottom:13px;
 }
 
 .cta p{
-color:#e1edf4;
-margin-bottom:20px;
+color:#dcebe8;
+max-width:600px;
+margin:0 auto 25px;
+font-size:15px;
 }
+
+/* FOOTER */
 
 footer{
-background:#0c2948;
-color:#dbe7ef;
-text-align:center;
-padding:35px 20px;
+background:#0b223c;
+color:#d5e2ed;
+padding:55px 0 22px;
 }
 
-footer p{
+.footer-grid{
+display:grid;
+grid-template-columns:2fr 1fr 1fr;
+gap:45px;
+margin-bottom:40px;
+}
+
+.footer-brand .logo{
+color:white;
+display:inline-block;
+margin-bottom:15px;
+}
+
+.footer-brand p{
+color:#b6c7d6;
 font-size:13px;
-margin:5px;
+max-width:330px;
+}
+
+.footer-column h3{
+font-size:14px;
+color:white;
+margin-bottom:17px;
+}
+
+.footer-column a{
+display:block;
+color:#b6c7d6;
+font-size:13px;
+margin:10px 0;
+}
+
+.footer-column a:hover{
+color:#65dbab;
+}
+
+.footer-bottom{
+border-top:1px solid rgba(255,255,255,.12);
+padding-top:20px;
+text-align:center;
+font-size:12px;
+color:#9db1c3;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+
+.categories{
+grid-template-columns:repeat(3,1fr);
+}
+
+.campaign-grid{
+grid-template-columns:repeat(2,1fr);
+}
+
+.nav-links{
+gap:13px;
+}
+
+.nav-links a{
+font-size:12px;
+}
+
 }
 
 @media(max-width:650px){
 
-header{
-align-items:flex-start;
+.navbar{
+min-height:70px;
+flex-wrap:wrap;
+}
+
+.logo{
+font-size:23px;
+}
+
+.menu-toggle{
+display:block;
+}
+
+.nav-links{
+display:none;
+width:100%;
 flex-direction:column;
-padding:15px 18px;
+align-items:stretch;
+gap:0;
+padding:10px 0;
 }
 
-nav{
-gap:13px;
+.nav-links.open{
+display:flex;
 }
 
-nav a{
+.nav-links a{
+padding:12px 5px;
+border-top:1px solid var(--line);
+font-size:14px;
+}
+
+.nav-actions{
+margin-left:auto;
+}
+
+.nav-actions .button{
+padding:9px 12px;
 font-size:12px;
 }
 
 .hero{
-padding:75px 20px;
+padding:75px 0;
+}
+
+.hero h1{
+letter-spacing:-1.5px;
 }
 
 .hero p{
 font-size:15px;
 }
 
+.hero-actions{
+flex-direction:column;
+align-items:stretch;
+}
+
+.hero-actions .button{
+width:100%;
+}
+
+.trust-inner{
+gap:14px;
+}
+
+.trust-item{
+font-size:11px;
+}
+
 .section{
-padding:50px 17px;
+padding:60px 0;
 }
 
 .categories{
 grid-template-columns:repeat(2,1fr);
+gap:12px;
 }
 
-.campaigns{
+.category{
+padding:20px 8px;
+}
+
+.campaign-grid{
 grid-template-columns:1fr;
+}
+
+.card-image{
+height:200px;
+}
+
+.about-grid{
+grid-template-columns:1fr;
+gap:30px;
+}
+
+.steps{
+grid-template-columns:1fr;
+}
+
+.safety-box{
+padding:30px 22px;
+flex-direction:column;
+align-items:flex-start;
+}
+
+.safety-icon{
+font-size:55px;
+}
+
+.footer-grid{
+grid-template-columns:1fr 1fr;
+gap:30px;
+}
+
+.footer-brand{
+grid-column:1/-1;
 }
 
 }
@@ -360,32 +857,45 @@ grid-template-columns:1fr;
 <body>
 
 <header>
+<div class="container navbar">
 
 <a class="logo" href="index.html">
-Help<span>Bridge</span>
+Crowd<span>fundia</span>
 </a>
 
-<nav>
+<button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">
+☰
+</button>
+
+<nav class="nav-links" id="navLinks">
 <a href="index.html">Home</a>
-<a href="campaigns.html">Campaigns</a>
-<a href="create.html">Start Fundraiser</a>
+<a href="campaigns.html">Explore Campaigns</a>
+<a href="#how-it-works">How It Works</a>
+<a href="#about">About Us</a>
 <a href="account.html">Account</a>
 <a href="dashboard.html">My Dashboard</a>
 </nav>
 
+<div class="nav-actions">
+<a href="create.html" class="button">Start a Fundraiser</a>
+</div>
+
+</div>
 </header>
 
 <!-- HERO -->
 
 <section class="hero">
-
-<div class="hero-inner">
+<div class="container">
+<div class="hero-content">
 
 <span class="eyebrow">
-Small acts. Life-changing impact.
+❤️ Small acts. Life-changing impact.
 </span>
 
-<h1>Together, We Make Hope Possible.</h1>
+<h1>
+Together, we can make <span>hope possible.</span>
+</h1>
 
 <p>
 Every act of kindness can change a life.
@@ -393,53 +903,113 @@ Start a fundraiser, support someone in need
 and become part of something meaningful.
 </p>
 
+<div class="hero-actions">
 <a href="create.html" class="button">
 Start a Fundraiser →
 </a>
 
-<a href="campaigns.html" class="button secondary">
+<a href="campaigns.html" class="button light">
 Explore Campaigns
 </a>
-
 </div>
 
+<div class="hero-note">
+A community built around generosity, compassion and hope.
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- TRUST STRIP -->
+
+<section class="trust-strip">
+<div class="container trust-inner">
+<div class="trust-item">❤️ Giving with purpose</div>
+<div class="trust-item">🌍 Connecting communities</div>
+<div class="trust-item">🤝 Supporting meaningful causes</div>
+</div>
 </section>
 
 <!-- INTRODUCTION -->
 
-<section class="section">
+<section class="section" id="about">
+<div class="container">
 
-<div class="heading">
-<small>Welcome to HelpBridge</small>
-<h2>Bringing People Together Through Kindness</h2>
+<div class="section-heading">
+<small>Welcome to Crowdfundia</small>
+<h2>Good things happen when we help each other.</h2>
 <p>
-HelpBridge connects people who need support with people
+We connect people who need support with people
 who are willing to make a difference.
 </p>
 </div>
 
-<div class="about-box">
+<div class="about-grid">
 
-<h2>Every Story Deserves a Chance</h2>
+<div class="about-text">
+
+<small>Every story matters</small>
+
+<h2>A little kindness can change someone's world.</h2>
 
 <p>
-Whether it's medical expenses, education, emergencies,
-business support or personal needs, HelpBridge gives
-people a platform to share their stories and receive help.
-Together, we can turn compassion into action.
+Whether someone needs help with medical expenses,
+education, an emergency or a personal challenge,
+Crowdfundia gives people a place to share their stories
+and seek support.
 </p>
+
+<p>
+We believe meaningful change starts when people
+come together. Every contribution, no matter the size,
+can help someone take another step forward.
+</p>
+
+<div class="about-points">
+
+<div class="about-point">
+<span class="check">✓</span>
+Share your story with a wider community.
+</div>
+
+<div class="about-point">
+<span class="check">✓</span>
+Discover causes that matter to you.
+</div>
+
+<div class="about-point">
+<span class="check">✓</span>
+Support people and meaningful projects.
+</div>
 
 </div>
 
+<a href="campaigns.html" class="button">Discover Campaigns →</a>
+
+</div>
+
+<div class="about-visual">
+<div class="big-icon">🤝</div>
+<h3>Hope grows when we share it.</h3>
+<p>
+Together, we can create opportunities,
+support families and make a meaningful difference.
+</p>
+</div>
+
+</div>
+</div>
 </section>
 
 <!-- CATEGORIES -->
 
 <section class="section soft">
+<div class="container">
 
-<div class="heading">
+<div class="section-heading">
 <small>Make a difference</small>
-<h2>Explore Causes</h2>
+<h2>Explore causes</h2>
 <p>
 Find a cause that matters to you.
 Every contribution can make a difference.
@@ -448,111 +1018,299 @@ Every contribution can make a difference.
 
 <div class="categories">
 
-<div class="category">
-<span>🏥</span>
-Medical
-</div>
+<a href="campaigns.html?category=Medical" class="category">
+<span class="icon">🏥</span>
+<strong>Medical</strong>
+</a>
 
-<div class="category">
-<span>🎓</span>
-Education
-</div>
+<a href="campaigns.html?category=Education" class="category">
+<span class="icon">🎓</span>
+<strong>Education</strong>
+</a>
 
-<div class="category">
-<span>🆘</span>
-Emergency
-</div>
+<a href="campaigns.html?category=Emergency" class="category">
+<span class="icon">🆘</span>
+<strong>Emergency</strong>
+</a>
 
-<div class="category">
-<span>🏠</span>
-Personal
-</div>
+<a href="campaigns.html?category=Personal" class="category">
+<span class="icon">🏠</span>
+<strong>Personal</strong>
+</a>
 
-<div class="category">
-<span>💼</span>
-Business
-</div>
+<a href="campaigns.html?category=Business" class="category">
+<span class="icon">💼</span>
+<strong>Business</strong>
+</a>
 
-<div class="category">
-<span>❤️</span>
-Charity
-</div>
+<a href="campaigns.html?category=Charity" class="category">
+<span class="icon">❤️</span>
+<strong>Charity</strong>
+</a>
 
 </div>
-
+</div>
 </section>
 
 <!-- FEATURED CAMPAIGNS -->
 
 <section class="section">
+<div class="container">
 
-<div class="heading">
+<div class="section-heading">
 <small>Give hope a hand</small>
-<h2>Featured Fundraisers</h2>
+<h2>Discover fundraisers</h2>
 <p>
-Discover people who need your support.
-Your kindness could change someone's story.
+Explore campaigns and discover people
+who could use your support.
 </p>
 </div>
 
-<div class="campaigns" id="featuredCampaigns">
+<div class="campaign-grid" id="featuredCampaigns">
 
-<p class="empty">Loading featured campaigns...</p>
+<div class="loading">
+Loading fundraisers...
+</div>
 
 </div>
 
-<div style="text-align:center;margin-top:30px">
-
-<a href="campaigns.html" class="button">
+<div style="text-align:center;margin-top:35px">
+<a href="campaigns.html" class="button outline">
 Explore All Campaigns →
 </a>
-
 </div>
 
+</div>
 </section>
 
-<!-- CALL TO ACTION -->
+<!-- HOW IT WORKS -->
 
-<section class="cta">
+<section class="section soft" id="how-it-works">
+<div class="container">
 
-<h2>Someone Needs Your Help Today.</h2>
+<div class="section-heading">
+<small>Simple and meaningful</small>
+<h2>How Crowdfundia works</h2>
+<p>
+Making a difference should be simple.
+Here's how you can get involved.
+</p>
+</div>
+
+<div class="steps">
+
+<div class="step">
+<div class="step-number">01</div>
+<h3>Start a fundraiser</h3>
+<p>
+Create an account, tell your story,
+set a fundraising goal and submit
+your campaign for review.
+</p>
+</div>
+
+<div class="step">
+<div class="step-number">02</div>
+<h3>Share your story</h3>
+<p>
+Once approved, share your campaign
+with friends, family and people
+who may want to support your cause.
+</p>
+</div>
+
+<div class="step">
+<div class="step-number">03</div>
+<h3>Make a difference</h3>
+<p>
+Receive support from generous donors
+and keep your supporters informed
+about your fundraising journey.
+</p>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- TRUST AND SAFETY -->
+
+<section class="section">
+<div class="container">
+
+<div class="safety-box">
+
+<div>
+<h2>Trust matters. Every contribution matters.</h2>
 
 <p>
-You can make a difference by starting a fundraiser
-or supporting someone else's cause.
+We believe fundraising should be built on
+transparency, responsibility and trust.
+Our goal is to create a community where
+campaigns can be reviewed and donors can
+make informed decisions before contributing.
 </p>
 
-<a href="create.html" class="button">
-Start a Fundraiser
+<a href="campaigns.html" class="button light" style="margin-top:22px">
+Explore Campaigns
+</a>
+</div>
+
+<div class="safety-icon">🛡️</div>
+
+</div>
+</div>
+</section>
+
+<!-- FAQ -->
+
+<section class="section soft">
+<div class="container">
+
+<div class="section-heading">
+<small>Need some answers?</small>
+<h2>Frequently asked questions</h2>
+<p>
+A few things you may want to know about Crowdfundia.
+</p>
+</div>
+
+<div class="faq-list">
+
+<div class="faq-item">
+<button class="faq-question">
+What is Crowdfundia?
+<span>＋</span>
+</button>
+<div class="faq-answer">
+Crowdfundia is a crowdfunding platform designed
+to connect people seeking support with people
+who want to make a difference.
+</div>
+</div>
+
+<div class="faq-item">
+<button class="faq-question">
+How do I start a fundraiser?
+<span>＋</span>
+</button>
+<div class="faq-answer">
+Create an account, visit the Start a Fundraiser
+page, provide your campaign details and submit
+your fundraiser for review.
+</div>
+</div>
+
+<div class="faq-item">
+<button class="faq-question">
+Can I support someone else's fundraiser?
+<span>＋</span>
+</button>
+<div class="faq-answer">
+Yes. You can explore available campaigns and
+choose a cause you would like to support.
+Donation availability depends on the payment
+features enabled on the platform.
+</div>
+</div>
+
+<div class="faq-item">
+<button class="faq-question">
+Does every campaign get published immediately?
+<span>＋</span>
+</button>
+<div class="faq-answer">
+No. Campaigns are submitted for review.
+They must be approved before appearing publicly.
+</div>
+</div>
+
+<div class="faq-item">
+<button class="faq-question">
+Can I share a fundraiser?
+<span>＋</span>
+</button>
+<div class="faq-answer">
+Yes. You can share campaign links with friends,
+family and your social networks.
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- FINAL CTA -->
+
+<section class="cta">
+<div class="container">
+
+<h2>Your kindness could change someone's story.</h2>
+
+<p>
+Start a fundraiser or discover a cause worth supporting.
+Together, we can make hope possible.
+</p>
+
+<a href="create.html" class="button light">
+Start a Fundraiser →
 </a>
 
-<a href="campaigns.html" class="button secondary">
-Support a Cause
+<a href="campaigns.html" class="button outline" style="background:transparent;color:white;border-color:rgba(255,255,255,.5)">
+Explore Campaigns
 </a>
 
+</div>
 </section>
 
 <!-- FOOTER -->
 
 <footer>
+<div class="container">
 
-<div class="logo">
-Help<span>Bridge</span>
-</div>
+<div class="footer-grid">
 
-<p>Together, We Make Hope Possible.</p>
+<div class="footer-brand">
+<a href="index.html" class="logo">
+Crowd<span>fundia</span>
+</a>
 
 <p>
-Home · Campaigns · Start Fundraiser · Account
+Together, We Make Hope Possible.
+Connecting people who need support
+with people who are ready to make a difference.
 </p>
+</div>
 
-<p>© 2026 HelpBridge. Every act of kindness matters.</p>
+<div class="footer-column">
+<h3>Explore</h3>
+<a href="index.html">Home</a>
+<a href="campaigns.html">Campaigns</a>
+<a href="create.html">Start Fundraiser</a>
+<a href="account.html">My Account</a>
+</div>
 
+<div class="footer-column">
+<h3>Learn More</h3>
+<a href="#about">About Us</a>
+<a href="#how-it-works">How It Works</a>
+<a href="#how-it-works">Frequently Asked Questions</a>
+</div>
+
+</div>
+
+<div class="footer-bottom">
+<p>© <span id="year"></span> Crowdfundia. Every act of kindness matters.</p>
+</div>
+
+</div>
 </footer>
 
 <script>
 
+// ==================================
 // SUPABASE CONNECTION
+// ==================================
 
 const SUPABASE_URL =
 "https://dqtfgbsftyjpiggscuvc.supabase.co";
@@ -565,14 +1323,71 @@ SUPABASE_URL,
 SUPABASE_KEY
 );
 
+// ==================================
+// GENERAL FUNCTIONS
+// ==================================
+
 const money = value =>
 "₦" + Number(value || 0).toLocaleString("en-NG");
 
+document.getElementById("year").textContent =
+new Date().getFullYear();
+
+// MOBILE MENU
+
+const menuToggle =
+document.getElementById("menuToggle");
+
+const navLinks =
+document.getElementById("navLinks");
+
+menuToggle.addEventListener("click",()=>{
+
+const isOpen = navLinks.classList.toggle("open");
+
+menuToggle.setAttribute(
+"aria-expanded",
+String(isOpen)
+);
+
+menuToggle.textContent = isOpen ? "✕" : "☰";
+
+});
+
+navLinks.querySelectorAll("a").forEach(link=>{
+
+link.addEventListener("click",()=>{
+
+navLinks.classList.remove("open");
+menuToggle.textContent = "☰";
+menuToggle.setAttribute("aria-expanded","false");
+
+});
+
+});
+
+// FAQ
+
+document.querySelectorAll(".faq-question").forEach(button=>{
+
+button.addEventListener("click",()=>{
+
+const item = button.parentElement;
+
+item.classList.toggle("active");
+
+});
+
+});
+
+// ==================================
 // LOAD FEATURED CAMPAIGNS
+// ==================================
 
 async function loadFeaturedCampaigns(){
 
-const list = document.getElementById("featuredCampaigns");
+const list =
+document.getElementById("featuredCampaigns");
 
 try{
 
@@ -588,93 +1403,143 @@ if(error) throw error;
 if(!campaigns || campaigns.length === 0){
 
 list.innerHTML =
-'<p class="empty">No featured fundraisers yet. Check back soon!</p>';
+'<p class="empty">No fundraisers available yet. Check back soon!</p>';
 
 return;
 
 }
 
-const {data:stats,error:statsError} = await supabaseClient
-.rpc("get_campaign_fundraising_stats");
+// GET FUNDRAISING STATISTICS
 
-if(statsError) throw statsError;
+let stats = [];
+
+const {data:statsData,error:statsError} =
+await supabaseClient.rpc(
+"get_campaign_fundraising_stats"
+);
+
+if(!statsError && statsData){
+
+stats = statsData;
+
+}
 
 list.innerHTML = "";
 
-campaigns.forEach(campaign => {
+campaigns.forEach(campaign=>{
 
-const stat = (stats || []).find(
-item => item.campaign_id === campaign.id
+const stat = stats.find(item=>
+String(item.campaign_id) === String(campaign.id)
 );
 
-const raised = Number(stat?.total_raised || 0);
-const target = Number(campaign.target_amount || 0);
+const raised =
+Number(stat?.total_raised || 0);
+
+const target =
+Number(campaign.target_amount || 0);
 
 const percentage = target > 0
-? Math.min(raised / target * 100,100)
+? Math.min((raised / target) * 100,100)
 : 0;
 
 const card = document.createElement("article");
 card.className = "card";
 
+// CAMPAIGN IMAGE
+
 if(campaign.image_url){
 
 const image = document.createElement("img");
+
+image.className = "card-image";
 image.src = campaign.image_url;
-image.alt = campaign.title;
+image.alt = campaign.title || "Fundraiser image";
 image.loading = "lazy";
+
+image.onerror = ()=>{
+image.style.display = "none";
+};
 
 card.appendChild(image);
 
 }
+
+// CARD CONTENT
 
 const content = document.createElement("div");
 content.className = "card-content";
 
 const category = document.createElement("span");
 category.className = "label";
-category.textContent = campaign.category;
+category.textContent = campaign.category || "Community";
 
 const title = document.createElement("h3");
-title.textContent = campaign.title;
+title.textContent = campaign.title || "Untitled fundraiser";
 
-const story = document.createElement("p");
-story.textContent = campaign.story.length > 120
-? campaign.story.slice(0,120) + "..."
-: campaign.story;
+const description = document.createElement("p");
+description.className = "card-description";
 
-const raisedText = document.createElement("p");
-raisedText.textContent = "Raised: " + money(raised);
+const story = campaign.story || "";
 
-const targetText = document.createElement("p");
-targetText.textContent = "Target: " + money(target);
+description.textContent =
+story.length > 115
+? story.slice(0,115) + "..."
+: story;
+
+const fundraisingInfo =
+document.createElement("div");
+
+fundraisingInfo.className = "fundraising-info";
+
+const raisedText = document.createElement("strong");
+raisedText.textContent = money(raised) + " raised";
+
+const targetText = document.createElement("span");
+targetText.textContent = "Goal: " + money(target);
+
+fundraisingInfo.append(
+raisedText,
+targetText
+);
 
 const progress = document.createElement("progress");
+
 progress.max = 100;
 progress.value = percentage;
+progress.setAttribute(
+"aria-label",
+percentage.toFixed(1) + " percent funded"
+);
 
-const percentageText = document.createElement("p");
-percentageText.textContent = percentage.toFixed(1) + "% funded";
+const funded = document.createElement("p");
+funded.className = "funded";
+
+funded.textContent =
+percentage.toFixed(1) + "% funded";
+
+// ACTION
 
 const actions = document.createElement("div");
 actions.className = "card-actions";
 
 const details = document.createElement("a");
+
 details.className = "button outline";
-details.textContent = "View Details";
+details.textContent = "View Fundraiser →";
+
 details.href =
-"campaign.html?id=" + encodeURIComponent(campaign.id);
+"campaign.html?id=" +
+encodeURIComponent(campaign.id);
 
 actions.appendChild(details);
 
 content.append(
 category,
 title,
-story,
-raisedText,
-targetText,
+description,
+fundraisingInfo,
 progress,
-percentageText,
+funded,
 actions
 );
 
@@ -685,10 +1550,13 @@ list.appendChild(card);
 
 }catch(error){
 
-console.error("Featured campaigns error:",error);
+console.error(
+"Featured campaigns error:",
+error
+);
 
 list.innerHTML =
-'<p class="empty">Unable to load featured campaigns. Please visit Explore Campaigns.</p>';
+'<p class="empty">Unable to load fundraisers right now. Please try again later.</p>';
 
 }
 
